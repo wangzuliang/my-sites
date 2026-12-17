@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>GEO 用户意图挖掘与监测词包 · PRD 配图集 V2.0</title>
+<style>
+  :root{--blue:#165DFF;--blue-bg:#E8F0FF;--green:#00B42A;--green-bg:#E8FFEA;--orange:#FF7D00;--orange-bg:#FFF3E8;--red:#F53F3F;--red-bg:#FFECE8;--gray:#86909C;--line:#C9CDD4;--ink:#1D2129;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:#F5F7FA;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);}
+  .page{max-width:1240px;margin:0 auto;padding:28px 24px 60px;}
+  .doc-head{background:linear-gradient(135deg,#0B2B6B,#165DFF);color:#fff;border-radius:14px;padding:22px 26px;margin-bottom:18px;}
+  .doc-head h1{margin:0 0 6px;font-size:24px;letter-spacing:.5px;}
+  .doc-head p{margin:0;font-size:13px;opacity:.9;}
+  .diagram{background:#fff;border:1px solid #E5E6EB;border-radius:14px;padding:18px 20px 10px;margin:16px 0;box-shadow:0 2px 10px rgba(29,33,41,.04);}
+  .d-title{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;margin-bottom:4px;}
+  .d-title .no{background:var(--blue);color:#fff;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;}
+  .d-desc{font-size:12px;color:#4E5969;margin:2px 0 12px;}
+  .canvas{position:relative;width:1120px;margin:0 auto;}
+  .node{position:absolute;border-radius:9px;border:1px solid #C9CDD4;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px 8px;font-size:12px;line-height:1.35;color:var(--ink);}
+  .node b{font-size:12.5px;display:block;margin-bottom:2px;}
+  .node small{color:var(--gray);font-size:11px;}
+  .node.blue{background:var(--blue-bg);border-color:#94BFFF;}
+  .node.green{background:var(--green-bg);border-color:#7BE188;}
+  .node.orange{background:var(--orange-bg);border-color:#FFB65D;}
+  .node.red{background:var(--red-bg);border-color:#FBACA3;}
+  .node.dark{background:#1D2129;color:#fff;border-color:#1D2129;}
+  .node.dark small{color:#C9CDD4;}
+  .node.dash{border-style:dashed;background:#F7F8FA;}
+  .edge{position:absolute;inset:0;overflow:visible;pointer-events:none;}
+  .edge text{font-size:11px;fill:#86909C;}
+  .legend{font-size:11px;color:var(--gray);margin-top:10px;}
+  .uigrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+  .uicard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}
+  .uicard img{width:100%;display:block;border-radius:6px;border:1px solid #EEF2F8}
+  .uicard .t{font-size:11.5px;color:#374151;margin-top:6px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="doc-head">
+    <h1>GEO 用户意图挖掘与监测词包 · PRD 配图集 V2.0</h1>
+    <p>配套《GEO用户意图挖掘与监测词包_PRD_v2.5.md》｜13 张逻辑图 + 9 张界面标注图：总体链路（含问题生成）、数据接入、打标融合、聚类、评分分层、覆盖动作、状态机、问题库→任务、Prompt 编排、页面地图、电商/横评加工、六因子数据流与计算；文末附 9 张原型界面实截（红框编号 + 图例）</p>
+  </div>
+  <div id="root"></div>
+  <div class="doc-head" style="margin-top:26px"><h1 style="font-size:20px">界面标注图（UI-1 ~ UI-9）</h1>
+    <p>原型实截，红色编号 + 底部图例；对应 PRD 10.2 / 10.4 / 10.6 / 10.8.4 / 10.8.6 / 13.1 / 14.3 等章节</p></div>
+  <div id="ui-root"></div>
+</div>
+
+<script>
+const BLUE='blue',GREEN='green',ORANGE='orange',RED='red',DARK='dark',DASH='dash',PLAIN='plain';
+const D=[
+{id:'d1',title:'图 2　总体链路：从原始内容到监测词（8 步）',desc:'数据周批加工（前 7 步自动）→ 业务筛选收藏 → 外部监测任务执行 → 效果按问题→簇映射回写。原始数据是内容/词/工单，不是问题；先清洗源数据，再由 LLM 生成问法。',
+ h:300,nodes:[
+ {id:'a',x:20,y:56,w:124,h:66,c:BLUE,label:'① 数据接入',sub:'社媒/聚光/工单/电商/横评'},
+ {id:'b',x:164,y:56,w:124,h:66,c:BLUE,label:'② 清洗归一',sub:'源数据去重/过滤/字段标准化'},
+ {id:'c',x:308,y:56,w:124,h:66,c:BLUE,label:'③ 问题生成',sub:'LLM 抽问法 + 问法级去重'},
+ {id:'d',x:452,y:56,w:124,h:66,c:BLUE,label:'④ 打标',sub:'6 阶段×16 意图 + 码表归一'},
+ {id:'e',x:596,y:56,w:124,h:66,c:ORANGE,label:'⑤ 抽检审核',sub:'可选·可关闭；低置信全量+5%'},
+ {id:'f',x:740,y:56,w:124,h:66,c:BLUE,label:'⑥ 聚簇',sub:'桶化→相似→簇名'},
+ {id:'g',x:884,y:56,w:124,h:66,c:BLUE,label:'⑦ 评分分层',sub:'六因子→S/A/B/C'},
+ {id:'h',x:1028,y:56,w:124,h:66,c:GREEN,label:'⑧ 业务使用',sub:'看板/筛选/泛化'},
+ {id:'i',x:500,y:180,w:150,h:64,c:GREEN,label:'加入我的问题库',sub:'监测词 = 一条问题文本'},
+ {id:'j',x:665,y:180,w:145,h:64,c:DARK,label:'监测任务执行',sub:'外部任务模块·1–20 词/任务'},
+ {id:'k',x:860,y:180,w:150,h:64,c:GREEN,label:'效果回写',sub:'问题→簇聚合'}],
+ edges:[{a:'a',b:'b'},{a:'b',b:'c'},{a:'c',b:'d'},{a:'d',b:'e'},{a:'e',b:'f'},{a:'f',b:'g'},{a:'g',b:'h'},{a:'h',b:'i',route:'down'},{a:'i',b:'j'},{a:'j',b:'k',label:'周回写'},{a:'k',b:'g',label:'更新覆盖/评分',route:'up'}],
+ note:'蓝=加工流水线（规则/系统/模型）　橙=可选的质检环节（可整体关闭）　绿=业务动作　深色=外部系统　｜　原始数据≠问题：内容/词/工单先清洗，再由 ③ 生成问法'},
+{id:'d2',title:'图 3　数据接入与质量流水线',desc:'当前展示 6 类来源（P0 三源已在跑 + P1 电商/横评新增接入 + S7 AI 平台探测待接入）；S6 站内/站外搜索词、S8 门店/本地评价未接入，本期不展示。统一入湖后先做源数据清洗（去重/过滤/标准化），再由 LLM 生成问法并做问法级去重，最后打标+码表归一，产出「原始问题明细」。',
+ h:370,nodes:[
+ {id:'s1',x:140,y:40,w:128,h:54,c:GREEN,label:'社媒 UGC',sub:'5,068 条'},
+ {id:'s2',x:282,y:40,w:128,h:54,c:GREEN,label:'聚光行业推词',sub:'18,679 条'},
+ {id:'s3',x:424,y:40,w:128,h:54,c:GREEN,label:'客服工单',sub:'6,253 条'},
+ {id:'s4',x:566,y:40,w:128,h:54,c:ORANGE,label:'电商评价',sub:'P1 新增·400 样本'},
+ {id:'s5',x:708,y:40,w:128,h:54,c:ORANGE,label:'横评对比',sub:'P1 新增·200 样本'},
+ {id:'s7',x:850,y:40,w:128,h:54,c:DASH,label:'AI 平台探测',sub:'待接入'},
+ {id:'u',x:200,y:150,w:140,h:56,c:BLUE,label:'① 统一接入',sub:'字段映射·批次ID'},
+ {id:'f',x:360,y:150,w:150,h:56,c:BLUE,label:'② 清洗归一（源）',sub:'SHA1 去重/广告过滤/标准化'},
+ {id:'g',x:530,y:150,w:160,h:56,c:BLUE,label:'③ 问题生成',sub:'LLM 抽问法 + 问法级去重'},
+ {id:'n',x:710,y:150,w:150,h:56,c:BLUE,label:'④ 打标 + 码表归一',sub:'实体/意图/品类归一'},
+ {id:'q',x:880,y:262,w:150,h:60,c:DARK,label:'原始问题明细',sub:'15,666 条·≤50 字'},
+ {id:'x',x:560,y:262,w:190,h:60,c:ORANGE,label:'异常处理',sub:'脏数据弃用 / 待确认队列'}],
+ edges:[{a:'s1',b:'u'},{a:'s2',b:'u'},{a:'s3',b:'u'},{a:'s4',b:'u'},{a:'s5',b:'u'},{a:'s7',b:'u',dash:1},
+ {a:'u',b:'f'},{a:'f',b:'g'},{a:'g',b:'n'},{a:'n',b:'q'},{a:'g',b:'x',label:'无法生成'}],
+ note:'绿=已在跑源　橙=P1 新增源/异常分支　虚线=待接入　蓝=加工流水线　｜　先清洗源数据，再生成问法，最后打标归一'},
+{id:'d3',title:'图 4　打标三路融合与置信度分流',desc:'模型打标为主、规则纠偏（12 条规则见 7.4.1）、映射/词典补实体（系统品牌/产业/套系映射 + 型号接口；卖点/政策/地域本期不建词典，见 7.4.2）；融合后按 0.85 / 0.70 / 0.55 四档分流（处置见 7.4.3）。',
+ h:400,nodes:[
+ {id:'m',x:40,y:44,w:170,h:62,c:BLUE,label:'模型路',sub:'Qwen3.8-flash·12 字段'},
+ {id:'r',x:40,y:146,w:170,h:62,c:ORANGE,label:'规则路',sub:'故障→V1·国补→B2…'},
+ {id:'k',x:40,y:248,w:170,h:62,c:GREEN,label:'映射/词典路',sub:'品牌/产业/套系+型号'},
+ {id:'fu',x:300,y:150,w:190,h:64,c:DARK,label:'融合与校准',sub:'0.6×模型+0.3×规则+0.1×实体'},
+ {id:'c1',x:590,y:24,w:200,h:54,c:GREEN,label:'≥0.85 高置信',sub:'自动入库·参与聚类'},
+ {id:'c2',x:590,y:100,w:200,h:54,c:BLUE,label:'0.70–0.85 中置信',sub:'入库·标待复核'},
+ {id:'c3',x:590,y:176,w:200,h:54,c:ORANGE,label:'0.55–0.70 低置信',sub:'入库·不进推荐池·全量送审'},
+ {id:'c4',x:590,y:252,w:200,h:54,c:RED,label:'<0.55 待定',sub:'不聚类·人工定性'},
+ {id:'au',x:880,y:130,w:200,h:80,c:BLUE,label:'审核队列',sub:'抽样 5% / 全量送审 / 修正回写'},
+ {id:'out',x:880,y:270,w:200,h:56,c:DARK,label:'标签入库',sub:'intent_question·tagConfidence'}],
+ edges:[{a:'m',b:'fu'},{a:'r',b:'fu'},{a:'k',b:'fu'},{a:'fu',b:'c1'},{a:'fu',b:'c2'},{a:'fu',b:'c3'},{a:'fu',b:'c4'},{a:'c2',b:'au'},{a:'c3',b:'au'},{a:'c1',b:'out'},{a:'au',b:'out',label:'通过/修正'}]},
+
+{id:'d4',title:'图 5　聚类流程：从问题明细到意图簇',desc:'先判主实体（型号>系列>细分品类>一级品类>品牌>泛品类，规则函数见 7.4.4），按意图×主实体分桶，再桶内 cosine≥0.86 连边求连通分量；簇质检（成员数≥3、纯度）后命名并选代表问法。',
+ h:330,nodes:[
+ {id:'q',x:20,y:120,w:150,h:60,c:BLUE,label:'问题明细',sub:'15,666 条·已打标'},
+ {id:'b',x:230,y:120,w:170,h:60,c:BLUE,label:'候选分桶',sub:'意图×主实体×约束桶'},
+ {id:'v',x:450,y:40,w:150,h:56,c:ORANGE,label:'向量相似',sub:'cosine ≥0.86 连边'},
+ {id:'cc',x:450,y:200,w:150,h:56,c:BLUE,label:'连通分量',sub:'不允许跨桶合并'},
+ {id:'qc',x:650,y:120,w:160,h:60,c:ORANGE,label:'簇质检',sub:'成员≥3·标签纯度·跨品类'},
+ {id:'nm',x:860,y:120,w:160,h:60,c:GREEN,label:'命名+代表问法',sub:'模板·1–3 条'},
+ {id:'out',x:860,y:230,w:160,h:56,c:DARK,label:'意图簇',sub:'36 簇·clusterId 稳定'}],
+ edges:[{a:'q',b:'b'},{a:'b',b:'v'},{a:'v',b:'cc'},{a:'cc',b:'qc'},{a:'qc',b:'nm'},{a:'nm',b:'out'}]},
+
+{id:'d5',title:'图 6　价值评分与分层',desc:'六因子加权 → 价值分 0–100 → 同品类分位双阈值 → S/A/B/C → 乘覆盖惩罚得到优先级。',
+ h:340,nodes:[
+ {id:'f1',x:20,y:24,w:150,h:48,c:PLAIN,label:'需求热度 28%',sub:'跨源分位'},
+ {id:'f2',x:20,y:84,w:150,h:48,c:PLAIN,label:'意图价值 20%',sub:'意图基准+阶段修正'},
+ {id:'f3',x:20,y:144,w:150,h:48,c:PLAIN,label:'品牌契合 16%',sub:'心智×型号×口碑'},
+ {id:'f4',x:20,y:204,w:150,h:48,c:PLAIN,label:'GEO 机会 20%',sub:'引用率缺口×竞品'},
+ {id:'f5',x:20,y:264,w:150,h:40,c:PLAIN,label:'战略 8% / 风险 8%'},
+ {id:'sc',x:230,y:150,w:160,h:64,c:DARK,label:'价值分',sub:'0–100·六因子加权'},
+ {id:'lv',x:450,y:40,w:160,h:56,c:GREEN,label:'S ≥80',sub:'必监测'},
+ {id:'lv2',x:450,y:112,w:160,h:56,c:ORANGE,label:'A 70–79',sub:'应监测'},
+ {id:'lv3',x:450,y:184,w:160,h:56,c:BLUE,label:'B 60–69',sub:'观察'},
+ {id:'lv4',x:450,y:256,w:160,h:48,c:DASH,label:'C <60',sub:'归档'},
+ {id:'pe',x:680,y:150,w:180,h:64,c:BLUE,label:'覆盖惩罚',sub:'等级 × 覆盖惩罚'},
+ {id:'pr',x:910,y:150,w:170,h:64,c:DARK,label:'优先级',sub:'score×惩罚·排序依据'}],
+ edges:[{a:'f1',b:'sc'},{a:'f2',b:'sc'},{a:'f3',b:'sc'},{a:'f4',b:'sc'},{a:'f5',b:'sc'},{a:'sc',b:'lv'},{a:'sc',b:'lv2'},{a:'sc',b:'lv3'},{a:'sc',b:'lv4'},{a:'lv2',b:'pe'},{a:'pe',b:'pr'}]},
+
+{id:'d6',title:'图 7　覆盖判定与五类建议动作',desc:'先判是否已监测（精确/相似≥0.90/未覆盖），再看效果（提及率&推荐率 vs 基准），最后给出动作。',
+ h:400,nodes:[
+ {id:'in',x:20,y:170,w:130,h:60,c:BLUE,label:'候选意图簇',sub:'问题筛选/看板'},
+ {id:'q1',x:210,y:170,w:170,h:60,c:PLAIN,label:'近 1/3/6 月已监测？',sub:'历史任务匹配'},
+ {id:'ex',x:440,y:44,w:170,h:54,c:GREEN,label:'精确命中',sub:'归一化文本一致'},
+ {id:'si',x:440,y:120,w:170,h:54,c:BLUE,label:'语义相似',sub:'cosine ≥0.90'},
+ {id:'no',x:440,y:196,w:170,h:54,c:ORANGE,label:'未覆盖',sub:'无匹配任务'},
+ {id:'cov',x:440,y:272,w:170,h:54,c:DASH,label:'簇覆盖',sub:'≥60% 成员有任务'},
+ {id:'ef',x:670,y:96,w:170,h:110,c:PLAIN,label:'效果判定',sub:'提及率≥基准+5pp 且\n推荐率≥+3pp → 好\n−5pp → 差\n其余 → 持平'},
+ {id:'a1',x:900,y:20,w:190,h:50,c:GREEN,label:'① 无需重复监测'},
+ {id:'a2',x:900,y:82,w:190,h:50,c:BLUE,label:'② 继续监测+优化'},
+ {id:'a3',x:900,y:144,w:190,h:50,c:PLAIN,label:'③ 直接复用'},
+ {id:'a4',x:900,y:206,w:190,h:50,c:ORANGE,label:'④ 新增变体'},
+ {id:'a5',x:900,y:268,w:190,h:50,c:RED,label:'⑤ 新增监测'}],
+ edges:[{a:'in',b:'q1'},{a:'q1',b:'ex'},{a:'q1',b:'si'},{a:'q1',b:'no'},{a:'q1',b:'cov'},{a:'ex',b:'ef'},{a:'si',b:'ef'},{a:'ef',b:'a1'},{a:'ef',b:'a2'},{a:'ef',b:'a3'},{a:'no',b:'a4'},{a:'no',b:'a5'}]},
+
+{id:'d7',title:'图 8　状态机：批次 / 簇 / 审核样本',desc:'状态变化决定页面显示与可执行动作；失败保留上一次成功结果，不阻塞业务。',
+ h:340,nodes:[
+ {id:'b1',x:20,y:20,w:130,h:44,c:PLAIN,label:'批次 queued'},
+ {id:'b2',x:180,y:20,w:130,h:44,c:BLUE,label:'running'},
+ {id:'b3',x:340,y:20,w:140,h:44,c:GREEN,label:'succeeded'},
+ {id:'b4',x:340,y:84,w:140,h:44,c:ORANGE,label:'partial'},
+ {id:'b5',x:340,y:148,w:140,h:44,c:RED,label:'failed'},
+ {id:'c1',x:20,y:220,w:130,h:44,c:PLAIN,label:'簇 candidate'},
+ {id:'c2',x:180,y:220,w:130,h:44,c:BLUE,label:'scored'},
+ {id:'c3',x:340,y:220,w:140,h:44,c:GREEN,label:'selected'},
+ {id:'c4',x:520,y:220,w:150,h:44,c:DARK,label:'monitoring'},
+ {id:'c5',x:710,y:220,w:130,h:44,c:DASH,label:'archived'},
+ {id:'r1',x:520,y:84,w:180,h:44,c:ORANGE,label:'审核 待审核'},
+ {id:'r2',x:730,y:84,w:170,h:44,c:GREEN,label:'通过 / 修正 / 驳回'}],
+ edges:[{a:'b1',b:'b2'},{a:'b2',b:'b3'},{a:'b2',b:'b4'},{a:'b2',b:'b5'},{a:'c1',b:'c2'},{a:'c2',b:'c3'},{a:'c3',b:'c4'},{a:'c4',b:'c5'},{a:'b3',b:'r1',label:'低置信/抽样'},{a:'r1',b:'r2'},{a:'r2',b:'c2',label:'重算'}]},
+
+{id:'d8',title:'图 9　我的问题库 → 监测任务 → 效果回写',desc:'监测词来自个人问题库（个人层优先）；任务执行在外部模块，效果按「任务→问题→簇」聚合回写。',
+ h:330,nodes:[
+ {id:'s1',x:20,y:40,w:150,h:56,c:BLUE,label:'问题看板/筛选',sub:'意图簇·典型问题'},
+ {id:'s2',x:20,y:130,w:150,h:56,c:BLUE,label:'问题泛化',sub:'AI/产品/城市'},
+ {id:'s3',x:20,y:220,w:150,h:56,c:PLAIN,label:'手工添加',sub:'仅填文本'},
+ {id:'lib',x:240,y:120,w:180,h:90,c:GREEN,label:'我的问题库',sub:'引用层+快照层+个人层\n问题组·来源标记'},
+ {id:'sel',x:490,y:120,w:180,h:90,c:BLUE,label:'任务选题',sub:'弹窗从库内勾选\n1–20 条·文本去重'},
+ {id:'task',x:740,y:120,w:160,h:90,c:DARK,label:'监测任务',sub:'平台×周期×次数\n外部任务模块'},
+ {id:'eff',x:960,y:40,w:140,h:56,c:ORANGE,label:'效果数据',sub:'提及率/推荐率/位次'},
+ {id:'wb',x:960,y:140,w:140,h:56,c:BLUE,label:'回写映射',sub:'问题→clusterId'},
+ {id:'cov',x:960,y:240,w:140,h:56,c:GREEN,label:'覆盖/建议',sub:'更新动作与评分'}],
+ edges:[{a:'s1',b:'lib'},{a:'s2',b:'lib'},{a:'s3',b:'lib'},{a:'lib',b:'sel'},{a:'sel',b:'task'},{a:'task',b:'eff'},{a:'eff',b:'wb'},{a:'wb',b:'cov'}]},
+
+{id:'d9',title:'图 10　Prompt 调用编排（一个周批）',desc:'一次批次内的调用顺序、依赖与失败处理；同 input_hash+version 24h 内复用缓存。新增两源：P-15 电商评价生成、P-16 横评抽取+生成，产物同样进 P-10 打标。',
+ h:370,nodes:[
+ {id:'p1',x:20,y:120,w:120,h:58,c:BLUE,label:'P-01',sub:'UGC 判定'},
+ {id:'p2',x:180,y:30,w:120,h:58,c:BLUE,label:'P-02',sub:'社媒生成'},
+ {id:'p3',x:180,y:120,w:120,h:58,c:BLUE,label:'P-03',sub:'工单生成'},
+ {id:'p4',x:180,y:210,w:120,h:58,c:BLUE,label:'P-04',sub:'聚光推词'},
+ {id:'p5',x:340,y:210,w:120,h:58,c:PLAIN,label:'P-05',sub:'以词推词'},
+ {id:'p10',x:500,y:120,w:120,h:58,c:DARK,label:'P-10',sub:'问题打标'},
+ {id:'p11',x:660,y:120,w:120,h:58,c:ORANGE,label:'P-11',sub:'产业/品类'},
+ {id:'p6',x:820,y:40,w:120,h:58,c:PLAIN,label:'P-06',sub:'相似二判'},
+ {id:'p7',x:820,y:120,w:120,h:58,c:PLAIN,label:'P-07',sub:'簇命名'},
+ {id:'p14',x:820,y:200,w:120,h:58,c:ORANGE,label:'P-14',sub:'质量合规'},
+ {id:'p15',x:180,y:290,w:140,h:58,c:ORANGE,label:'P-15 电商生成',sub:'评价→可回答问题→P-10'},
+ {id:'p16',x:360,y:290,w:140,h:58,c:ORANGE,label:'P-16 横评生成',sub:'pair/维度→2–4条→P-10'},
+ {id:'fail',x:500,y:250,w:300,h:50,c:RED,label:'失败处理：重试 2 次（1s/3s）→ 跳过并记录 → 批次 partial；不阻塞其他条目'}],
+ edges:[{a:'p1',b:'p2'},{a:'p1',b:'p3'},{a:'p1',b:'p4'},{a:'p4',b:'p5'},{a:'p2',b:'p10'},{a:'p3',b:'p10'},{a:'p5',b:'p10'},{a:'p10',b:'p11'},{a:'p11',b:'p6'},{a:'p11',b:'p7'},{a:'p7',b:'p14'},{a:'p10',b:'fail',label:'异常',route:'down'}]},
+
+{id:'d10',title:'图 11　页面地图：菜单 → 页面 → 浮层',desc:'主原型 6 页（业务 4 + 系统管理 2）+ 5 个浮层；数据接入/标签体系在独立原型 V1。',
+ h:360,nodes:[
+ {id:'m1',x:20,y:20,w:210,h:50,c:DARK,label:'用户意图洞察（业务）'},
+ {id:'p1',x:20,y:90,w:150,h:44,c:BLUE,label:'问题看板'},
+ {id:'p2',x:20,y:150,w:150,h:44,c:BLUE,label:'问题筛选'},
+ {id:'p3',x:20,y:210,w:150,h:44,c:BLUE,label:'问题泛化'},
+ {id:'p4',x:20,y:270,w:150,h:44,c:GREEN,label:'我的问题库'},
+ {id:'m2',x:330,y:20,w:210,h:50,c:ORANGE,label:'系统管理（管理员）'},
+ {id:'s1',x:330,y:90,w:180,h:44,c:ORANGE,label:'意图加工审核'},
+ {id:'s2',x:330,y:150,w:180,h:44,c:ORANGE,label:'意图评分权重'},
+ {id:'m3',x:620,y:20,w:220,h:50,c:PLAIN,label:'独立原型 V1（数据底座）'},
+ {id:'i1',x:620,y:90,w:180,h:44,c:PLAIN,label:'数据接入'},
+ {id:'i2',x:620,y:150,w:180,h:44,c:PLAIN,label:'标签体系'},
+ {id:'f',x:880,y:70,w:210,h:240,c:DASH,label:'浮层',sub:'意图详情抽屉 / 单条问题详情\n修改问题抽屉 / 手工添加提示\n问题组弹窗 640 / 权重版本\n建任务选题（设计参考）'}],
+ edges:[{a:'m1',b:'p1'},{a:'m1',b:'p2'},{a:'m1',b:'p3'},{a:'m1',b:'p4'},{a:'m2',b:'s1'},{a:'m2',b:'s2'},{a:'m3',b:'i1'},{a:'m3',b:'i2'},{a:'p1',b:'f'},{a:'p2',b:'f'},{a:'p4',b:'f'}]}
+,{id:'d11',title:'图 1　现有系统加工流 vs 本期加工流（对照）',desc:'上=现有系统（历史 PRD/线上）：四类来源 → 清洗+UGC 判定 → 数据打标 → 生成问题 → 问题打标 → 问题库大池 → 团队空间；下=本期 V2.5：清洗归一(源) → 问题生成 → 问题打标(含码表归一) → 抽检(可选) → 聚簇评分 → 我的问题库 → 任务回写。',
+ h:330,nodes:[
+ {id:'r1',x:20,y:52,w:130,h:58,c:PLAIN,label:'现有：四类来源',sub:'社媒/工单/聚光/人工'},
+ {id:'r2',x:175,y:52,w:150,h:58,c:PLAIN,label:'清洗 + UGC 判定',sub:'9 步 · P-01'},
+ {id:'r3',x:350,y:52,w:130,h:58,c:PLAIN,label:'数据打标',sub:'AIPL / 关注点'},
+ {id:'r4',x:505,y:52,w:130,h:58,c:PLAIN,label:'生成问题',sub:'40 字 · 品类白名单'},
+ {id:'r5',x:660,y:52,w:140,h:58,c:PLAIN,label:'问题打标',sub:'5 阶段 × 20 意图'},
+ {id:'r6',x:825,y:52,w:110,h:58,c:PLAIN,label:'问题库大池'},
+ {id:'r7',x:960,y:52,w:120,h:58,c:PLAIN,label:'团队空间',sub:'团队共享'},
+ {id:'t1',x:10,y:222,w:130,h:58,c:BLUE,label:'本期：五源接入',sub:'社媒/聚光/工单+电商/横评'},
+ {id:'t2',x:150,y:222,w:120,h:58,c:BLUE,label:'清洗归一(源)',sub:'复用·规则'},
+ {id:'t3',x:290,y:222,w:130,h:58,c:ORANGE,label:'问题生成',sub:'升级·P-02/03/04/05/15/16'},
+ {id:'t4',x:440,y:222,w:130,h:58,c:ORANGE,label:'问题打标',sub:'升级·6×16+码表归一'},
+ {id:'t5',x:590,y:222,w:110,h:58,c:ORANGE,label:'抽检(可选)',sub:'可关闭·5%'},
+ {id:'t6',x:720,y:222,w:130,h:58,c:GREEN,label:'聚簇+评分分层',sub:'新增·簇/价值分/S-A-B-C'},
+ {id:'t7',x:870,y:222,w:110,h:58,c:GREEN,label:'我的问题库',sub:'新增·个人收藏'},
+ {id:'t8',x:1000,y:222,w:110,h:58,c:GREEN,label:'任务+回写',sub:'新增·效果→簇'}],
+ edges:[{a:'r1',b:'r2'},{a:'r2',b:'r3'},{a:'r3',b:'r4'},{a:'r4',b:'r5'},{a:'r5',b:'r6'},{a:'r6',b:'r7'},
+ {a:'t1',b:'t2'},{a:'t2',b:'t3'},{a:'t3',b:'t4'},{a:'t4',b:'t5'},{a:'t5',b:'t6'},{a:'t6',b:'t7'},{a:'t7',b:'t8'}],
+ note:'上=现有系统（灰）　下=本期 V2.5（蓝=复用、橙=升级/可选、绿=新增）　｜　顺序差异：现有是内容侧打标→生成问题→问题打标；本期是清洗源数据→生成问题→问题打标'},
+{id:'d12',title:'图 12　电商评价 / 横评对比加工链路（P1 增量 · 图 3 放大补充）',desc:'本图是图 3 数据接入中 S4/S5 两源的放大补充。两源都落到「原始问题明细」：评价是评论→经验→问题；横评是测评→结构化对比→问题；产物再走 7.4 打标与 7.6 聚类。图中 P2 清洗归一即主链第②步（源级规则清洗，不调模型）。',
+ h:320,nodes:[
+ {id:'r0',x:20,y:36,w:150,h:56,c:BLUE,label:'电商评价原始',sub:'标题/正文/星级/型号'},
+ {id:'r1',x:200,y:36,w:150,h:56,c:ORANGE,label:'P2 清洗归一（源）',sub:'默认好评/模板/刷单'},
+ {id:'r2',x:380,y:36,w:170,h:56,c:ORANGE,label:'P-15 生成问题',sub:'评价→可回答问题'},
+ {id:'r3',x:580,y:36,w:150,h:56,c:BLUE,label:'P-10 打标',sub:'阶段/意图+极性'},
+ {id:'c0',x:20,y:190,w:150,h:56,c:BLUE,label:'横评原始',sub:'标题/正文/站点'},
+ {id:'c1',x:200,y:190,w:150,h:56,c:ORANGE,label:'P2 清洗归一（源）',sub:'软文/单品牌过滤'},
+ {id:'c2',x:380,y:190,w:170,h:56,c:ORANGE,label:'P-16 抽取',sub:'pair/维度/winner'},
+ {id:'c3',x:580,y:190,w:160,h:56,c:ORANGE,label:'P-16 生成问题',sub:'2–4 条·pairKey'},
+ {id:'out',x:800,y:112,w:180,h:66,c:DARK,label:'原始问题明细',sub:'source=review/comparison'},
+ {id:'next',x:1020,y:112,w:150,h:66,c:GREEN,label:'打标 / 聚类',sub:'7.4 / 7.6'}],
+ edges:[{a:'r0',b:'r1'},{a:'r1',b:'r2'},{a:'r2',b:'r3'},{a:'r3',b:'out'},{a:'c0',b:'c1'},{a:'c1',b:'c2'},{a:'c2',b:'c3'},{a:'c3',b:'out'},{a:'out',b:'next'}],
+ note:'橙=新增两源的加工步骤（P-15/P-16），蓝=复用现有步骤；两源产物与 P0 三源同一张问题明细表，后续打标/聚类/评分完全复用'}
+]
+
+function esc(t){return (t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function port(n,side){
+  const mx=n.x+n.w/2,my=n.y+n.h/2;
+  if(side==='r')return [n.x+n.w,my];
+  if(side==='l')return [n.x,my];
+  if(side==='t')return [mx,n.y];
+  if(side==='b')return [mx,n.y+n.h];
+  return [mx,my];
+}
+function render(d){
+  const wrap=document.createElement('div');wrap.className='diagram';wrap.id=d.id;
+  wrap.innerHTML=`<div class="d-title"><span class="no">配图</span>${esc(d.title)}</div><div class="d-desc">${esc(d.desc)}</div><div class="canvas" style="height:${d.h}px"><svg class="edge"></svg></div>`+
+    `<div class="legend">${esc(d.note||'实线箭头表示数据/控制流；虚线框表示可选或未接入；深色框表示外部系统或关键产物。')}</div>`;
+  const canvas=wrap.querySelector('.canvas'), svg=wrap.querySelector('.edge');
+  svg.innerHTML='<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#86909C"/></marker></defs>';
+  const nodes={};
+  d.nodes.forEach(n=>{
+    nodes[n.id]=n;
+    const el=document.createElement('div');
+    el.className='node '+(n.c||'plain');
+    el.style.cssText=`left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px;`;
+    el.innerHTML=`<b>${esc(n.label)}</b>`+(n.sub?`<small>${esc(n.sub).replace(/\n/g,'<br>')}</small>`:'');
+    canvas.appendChild(el);
+  });
+  d.edges.forEach(e=>{
+    const a=nodes[e.a],b=nodes[e.b];if(!a||!b)return;
+    let [x1,y1]=port(a,'r'),[x2,y2]=port(b,'l');
+    const route=e.route||'';
+    if(route==='up'){[x1,y1]=port(a,'t');[x2,y2]=port(b,'b');}
+    if(route==='down'){[x1,y1]=port(a,'b');[x2,y2]=port(b,'t');}
+    if(Math.abs(y1-y2)<4){y1=y2=(y1+y2)/2;}
+    let path;
+    if(route==='up'||route==='down'){
+      const mx=x1, my=(y1+y2)/2;
+      path=`M ${x1} ${y1} L ${x1} ${my} L ${x2} ${my} L ${x2} ${y2}`;
+    }else if(Math.abs(y1-y2)<4){
+      path=`M ${x1} ${y1} L ${x2} ${y2}`;
+    }else{
+      const mx=(x1+x2)/2;
+      path=`M ${x1} ${y1} L ${mx} ${y1} L ${mx} ${y2} L ${x2} ${y2}`;
+    }
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d',path);p.setAttribute('fill','none');p.setAttribute('stroke','#86909C');p.setAttribute('stroke-width','1.4');p.setAttribute('marker-end','url(#ar)');
+    svg.appendChild(p);
+    if(e.label){
+      const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+      t.textContent=e.label;
+      const lx=(x1+x2)/2, ly=(route==='up'||route==='down')?((y1+y2)/2-6):((y1+y2)/2);
+      t.setAttribute('x',lx);t.setAttribute('y',ly);t.setAttribute('text-anchor','middle');
+      svg.appendChild(t);
+    }
+  });
+  return wrap;
+}
+D.push({id:'d13',title:'图 13　六因子数据流与计算口径（F1–F6）',desc:'一图看懂每个因子「数据从哪来 → 怎么算 → 怎么合成 → 落到哪」。完整公式与缺失兜底见 9.3.8；权重可配置，改权重生成新 scoringVersion。',h:560,
+  nodes:[
+    {id:'in',x:0,y:36,w:190,h:470,c:PLAIN,label:'输入（周批）',sub:'P-10 输出：intent_code / stage /\nentities（brand/model/category）\n监测任务回采：提及率、竞品占位、位次\n策略清单：主推 / 新品（Excel）\n风险信号：V1–V3、风险词、差评、横评极性'},
+    {id:'f1',x:230,y:20,w:380,h:72,c:BLUE,label:'F1 热度 ×0.28',sub:'各源 log10 → 同品类 30 天分位 → ×源权重 → 时间衰减 → 趋势 ±5'},
+    {id:'f2',x:230,y:104,w:380,h:72,c:BLUE,label:'F2 意图价值 ×0.20',sub:'16 类基础分 + 阶段修正（认知−3 / 对比决策+3）+ 实体修正（型号+2 / 价格+1）'},
+    {id:'f3',x:230,y:188,w:380,h:72,c:BLUE,label:'F3 品牌中立度 ×0.16',sub:'多品牌横评=100；否则 无品牌100 / 摇摆70 / 点名海尔系45 / 点名竞品20'},
+    {id:'f4',x:230,y:272,w:380,h:72,c:BLUE,label:'F4 GEO 机会 ×0.20',sub:'0.6×(100−海尔提及率)+0.4×(100−竞品占位率)；无同类任务=60 中性'},
+    {id:'f5',x:230,y:356,w:380,h:72,c:BLUE,label:'F5 战略匹配 ×0.08',sub:'主推+40 / 新品+30（可叠加，上限100）；未命中=50；权重低，只用于同分排序'},
+    {id:'f6',x:230,y:440,w:380,h:72,c:BLUE,label:'F6 风险 ×0.08',sub:'max(V1 90/V2 80/V3 70，风险词 90/80/70，40) + 差评+15/负面词+5/横评涉海尔+12'},
+    {id:'sum',x:660,y:190,w:200,h:120,c:DARK,label:'加权总分',sub:'score = Σ(wᵢ×Fᵢ)/Σwᵢ\nclamp(0,100)\npriority = round(score×惩罚)'},
+    {id:'lv',x:910,y:110,w:200,h:84,c:GREEN,label:'分层 / 优先级',sub:'S≥80 · A70–79 · B60–69 · C<60\n同品类分位双阈值'},
+    {id:'snap',x:910,y:238,w:200,h:84,c:ORANGE,label:'评分快照',sub:'intent_score_snapshot\nscoringVersion + factors JSON'},
+    {id:'drawer',x:910,y:366,w:200,h:84,c:PLAIN,label:'抽屉逐项解释',sub:'因子分 / 来源 / 缺失标记\nΔ 增强与「为什么」'}
+  ],
+  edges:[
+    {a:'in',b:'f1'},{a:'in',b:'f2'},{a:'in',b:'f3'},{a:'in',b:'f4'},{a:'in',b:'f5'},{a:'in',b:'f6'},
+    {a:'f1',b:'sum'},{a:'f2',b:'sum'},{a:'f3',b:'sum'},{a:'f4',b:'sum'},{a:'f5',b:'sum'},{a:'f6',b:'sum'},
+    {a:'sum',b:'lv'},{a:'sum',b:'snap'},{a:'snap',b:'drawer'}
+  ],
+  note:'F1–F6 全部 clamp(0,100)；分位=同品类×同平台×近30天；缺失/兜底、S4/S5 接入后的变化见 9.3.7–9.3.8；每批写快照，历史分数不重算。'});
+const root=document.getElementById('root');
+const ORDER=['d11','d1','d2','d3','d4','d5','d6','d7','d8','d9','d10','d12','d13'];
+ORDER.map(id=>D.find(x=>x.id===id)).forEach(d=>{ if(d) root.appendChild(render(d)); });
+document.title='GEO PRD 配图集 V2.0（'+D.length+' 张逻辑图 + 9 张界面图）';
+const UI=[
+ ['ui-1','UI-1 问题看板·概览区','10.6 问题看板'],
+ ['ui-2','UI-2 看板·主题 Tab + 列表','10.6 问题看板'],
+ ['ui-3','UI-3 问题筛选·意图聚类','10.2 问题筛选'],
+ ['ui-4','UI-4 意图详情抽屉（逐条 / 整簇加入）','10.5 详情抽屉'],
+ ['ui-5','UI-5 我的问题库','10.8.4 列表与交互'],
+ ['ui-6','UI-6 创建监测任务','10.8.6 创建任务'],
+ ['ui-7','UI-7 添加问题弹窗','10.8.6 创建任务'],
+ ['ui-8','UI-8 问题泛化·AI 结果','13.1 AI 泛化'],
+ ['ui-9','UI-9 意图加工审核','14.3 关键交互'],
+
+];
+const ur=document.getElementById('ui-root');
+const ug=document.createElement('div');ug.className='uigrid';
+UI.forEach(function(u){
+  const c=document.createElement('div');c.className='uicard';
+  const img=document.createElement('img');img.src='figs/'+u[0]+'.png';img.alt=u[1];
+  const t=document.createElement('div');t.className='t';t.innerHTML='<b>'+u[1]+'</b>　<span style="color:#8A94A6">'+u[2]+'</span>';
+  c.appendChild(img);c.appendChild(t);ug.appendChild(c);
+});
+ur.appendChild(ug);
+</script>
+</body>
+</html>
