@@ -1,0 +1,240 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>[2026-W50] GEO运营数据周报</title>
+<style>
+:root{--blue:#0F62FE;--ink:#0b1220;--sub:#5b6b82;--line:#e8edf5;--bg:#f4f6fa;--up:#0a9b62;--down:#e5484d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans","Microsoft YaHei",sans-serif;padding-bottom:32px}
+.wrap{max-width:520px;margin:0 auto}
+.hero{background:linear-gradient(150deg,#0b3fa8 0%,#0F62FE 55%,#2f86ff 100%);color:#fff;padding:18px 18px 26px;border-radius:0 0 22px 22px}
+.hero .tag{font-size:12px;opacity:.85;letter-spacing:.4px}
+.hero h1{margin:4px 0 6px;font-size:21px;line-height:1.35;font-weight:700}
+.hero .meta{font-size:12px;opacity:.88}
+.hero .meta b{font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.kpi{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 6px;text-align:center}
+.kpi .n{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:11px;opacity:.9}
+.kpi .c{font-size:11px;font-weight:600;margin-top:1px}
+.kpi .c.down{color:#ffd0d2} .kpi .c.up{color:#b6f0d3} .kpi .c.flat{color:#e2e8f0}
+main{padding:0 14px}
+h2{font-size:16px;margin:22px 0 8px;display:flex;align-items:center;gap:8px}
+h2 .idx{width:22px;height:22px;border-radius:7px;background:var(--blue);color:#fff;font-size:12px;display:grid;place-items:center;font-weight:700}
+h2 small{font-weight:400;color:var(--sub);font-size:12px}
+.card{background:#fff;border-radius:14px;padding:13px 12px;box-shadow:0 1px 2px rgba(16,40,80,.06);margin-bottom:10px}
+.lead{font-size:13.5px;color:#233;background:#eef4ff;border-left:3px solid var(--blue);border-radius:0 10px 10px 0;padding:10px 12px;margin:10px 0 0}
+.lead b{color:#0b3fa8}
+ol.pts{margin:8px 0 0;padding-left:18px;font-size:13.5px;color:#243}
+ol.pts li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tb th{font-size:11px;color:var(--sub);font-weight:500;text-align:right;padding:6px 3px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tb td{font-size:12.5px;text-align:right;padding:7px 3px;border-bottom:1px solid #f2f5fa;vertical-align:top}
+.tb .bn{text-align:left;font-weight:600;white-space:nowrap}
+.tb .nb{white-space:normal;line-height:1.4}
+.tb th:nth-child(2),.tb td:nth-child(2){white-space:nowrap}
+.tb .rk{text-align:right;font-weight:700;color:#0b3fa8}
+.tb .na{color:#c3ccd9;font-size:11px}
+.tb tr:last-child td{border-bottom:none}
+.tb .sub{font-size:10px;color:var(--sub);font-weight:400}
+tr.xw-extra{display:none}
+.aisum{background:linear-gradient(90deg,#F3F7FF 0%,#FFFFFF 70%);border-left:3px solid #0F62FE;border-radius:10px;padding:10px 12px;margin:10px 2px 12px;font-size:12.5px;line-height:1.65;color:#1B2E45}
+.aisum-t{display:inline-block;font-size:10px;font-weight:700;color:#0F62FE;background:#E8F0FF;border-radius:5px;padding:1px 6px;margin-right:6px;vertical-align:1px}
+.ai-h{font-size:13px;font-weight:700;color:#0B1F3A;line-height:1.45;margin-bottom:8px}
+.ai-so{font-size:12px;color:#33475B;background:#F5F8FF;border-left:3px solid #0F62FE;padding:8px 10px;border-radius:6px;margin-top:8px;line-height:1.6}
+.ai-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:10.5px;color:#8A97A6}
+.ai-meta .b{padding:1px 6px;border-radius:6px;font-weight:600;color:#0F62FE;background:#E8F0FF}
+.ai-meta .b-ok{color:#0B7A45;background:#E6F6EC}
+.ai-meta .b-warn{color:#8A6100;background:#FFF3CD}
+.tabs{display:flex;gap:6px;margin:2px 0 10px}
+.tab{flex:1;text-align:center;font-size:12.5px;font-weight:600;color:var(--sub);background:#F1F4F9;border-radius:10px;padding:8px 0;cursor:pointer;border:1px solid transparent}
+.tab.on{color:#0F62FE;background:#EEF4FF;border-color:#CFDEFB}
+.tab .tv{display:block;font-size:10.5px;font-weight:400;color:var(--sub);margin-top:1px}
+.tab.on .tv{color:#3B6BD6}
+.pane{display:none}
+.pane.on{display:block}
+.more{margin-top:8px;text-align:center;font-size:12px;color:#0F62FE;font-weight:600;padding:8px 0;border-radius:10px;background:#F3F7FF}
+.demo-tag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#FFF3CD;color:#8A6100;font-size:10px;font-weight:600;vertical-align:1px}
+.up{color:var(--up);font-size:11px} .down{color:var(--down);font-size:11px} .flat{color:#94a3b8;font-size:11px}
+.acc{background:#fff;border-radius:14px;margin-bottom:8px;box-shadow:0 1px 2px rgba(16,40,80,.06);overflow:hidden}
+.acc summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:12px;font-size:14px;font-weight:600;cursor:pointer}
+.acc summary::-webkit-details-marker{display:none}
+.acc-t{display:flex;align-items:baseline;gap:8px}
+.acc-s{font-size:11px;color:var(--sub);font-weight:400}
+.acc-k{font-size:12px;color:#0b3fa8;font-variant-numeric:tabular-nums}
+.acc[open] summary{border-bottom:1px solid var(--line)}
+.acc .tb{margin:0 6px 6px;width:calc(100% - 12px)}
+.minis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.minis.two{grid-template-columns:repeat(2,1fr)}
+.mini{background:#fff;border-radius:12px;padding:10px 8px;box-shadow:0 1px 2px rgba(16,40,80,.06);margin:0}
+.mini-h{font-size:11px;color:var(--sub)}
+.mini-v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.mini-v .u{font-size:11px;font-weight:400;color:var(--sub);margin-left:2px}
+.mini-d{font-size:11.5px;margin-top:1px}
+.mini-f{font-size:10.5px;color:var(--sub);margin-top:3px}
+.poi-asof{float:right;font-size:10px;color:#8A97A6;font-weight:400}
+.poi-card .mini-f{font-size:10px}
+.poi-card .mini-h{font-size:10.5px}
+.pt-sub{font-size:11.5px;color:var(--sub);margin:2px 2px 6px;line-height:1.5}
+.tb td.dn{color:var(--down);font-weight:700}
+.note{font-size:11.5px;color:var(--sub);margin-top:6px;line-height:1.55}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:11px;padding:3px 9px;border-radius:20px;background:#eef4ff;color:#0b3fa8}
+.chip.g{background:#e9f8f1;color:#0a9b62} .chip.r{background:#fdecec;color:#c0392b}
+.bar{margin-top:8px}
+.bar .row{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:12px}
+.bar .lbl{width:56px;color:#334} .bar .trk{flex:1;height:14px;background:#eef2f7;border-radius:7px;overflow:hidden;position:relative}
+.bar .fil{position:absolute;inset:0 auto 0 0;border-radius:7px}
+.bar .val{width:78px;text-align:right;font-variant-numeric:tabular-nums;color:#334}
+.chain{font-size:12.5px;color:#243;display:flex;flex-direction:column;gap:6px}
+.chain div{background:#f7f9fd;border-radius:10px;padding:8px 10px}
+.chain b{color:#c0392b}
+details.meth{background:#fff;border-radius:14px;padding:12px;font-size:12.5px;color:#334;line-height:1.7}
+details.meth summary{font-weight:600;cursor:pointer;list-style:none}
+details.meth summary::-webkit-details-marker{display:none}
+details.meth ul{padding-left:16px;margin:8px 0 0}
+details.meth li{margin:4px 0}
+.foot{text-align:center;font-size:11px;color:#9aa8ba;padding:18px 0 0}
+.src{font-size:10.5px;color:#9aa8ba;margin-top:2px}
+</style></head><body><div class="wrap">
+<div class="hero">
+<div class="tag">GEO 运营数据周报 · 第 50 周</div>
+<h1>[2026-W50] GEO运营数据周报</h1>
+<div class="meta">监测周期 <b>2026-12-07 ~ 12-13</b><br>数据截至 <b>2026-12-14</b>（本周已过 7 天，已打满）<br>对比基准 <b>2026-W49（2026-11-30 ~ 12-06）</b> · 快照 2026-12-14 08:30</div>
+<div class="kpis">
+<div class="kpi"><div class="l">海尔 AI指数</div><div class="n">64.35</div><div class="c up">▲0.39</div></div><div class="kpi"><div class="l">卡萨帝</div><div class="n">49.94</div><div class="c up">▲3.70</div></div><div class="kpi"><div class="l">统帅</div><div class="n">38.41</div><div class="c down">▼0.68</div></div><div class="kpi"><div class="l">行业大盘</div><div class="n">50.90</div><div class="c up">▲1.14</div></div>
+</div></div>
+<main>
+<div class="lead">本周 AI 竞争指数：<b>海尔 64.35（+0.39）上行、卡萨帝 49.94（+3.70）领涨、统帅 38.41（−0.68）回落</b>；商品卡日均降 61.1%、门店卡日均升 98.6%，发布降 61.7%、引用降 89.6%，主因洗涤国内市场小微停更（1,256→0 条）。</div>
+<ol class="pts">
+<li><b>排名守擂成功</b>：海尔、卡萨帝、统帅在前 10 竞对中分列 1/3/4 位，与上周一致，海尔领先美的的差距由 12.8 收窄至 10.4。</li><li><b>产业分化加剧</b>：厨电·卡萨帝 ▲10.72 为全盘最佳，视听·海尔 ▼7.36 跌幅最大。</li><li><b>露出结构换挡</b>：商品卡日均 -61%（海尔热水器 180→39、海尔冰箱 206→86 断档），门店卡日均 +99%（海尔 2,409→4,785）。</li>
+</ol>
+
+<h2><span class="idx">1</span>品牌大盘<small>结果</small></h2><div class="aisum"><span class="aisum-t">AI 总结</span>海尔 64.35（+0.39）、卡萨帝 49.94（+3.70）、统帅 38.41（−0.68）；内部卡萨帝上行、海尔上行、统帅回落。同期发布 1061 条（−61.7%）、引用 3419 次（−89.6%），品牌指数与内容供给并不同向，供给缺口主要压在引用与商品卡上，尚未全面传导到品牌回答层。</div>
+<div class="card">
+<table class="tb"><thead><tr><th>品牌</th><th>AI竞争指数</th><th>提及率</th><th>推荐度</th><th>篇幅占比</th><th>行业排名</th></tr></thead>
+<tbody><tr><td class="bn">海尔</td>
+<td><b>64.35</b><br><span class="up">▲0.39</span></td>
+<td>76.90%<br><span class="up">▲1.09pt</span></td>
+<td>74.26%<br><span class="up">▲0.65pt</span></td>
+<td>19.41%<br><span class="down">▼1.58pt</span></td>
+<td class="rk">1<span class="sub"> （上1）</span></td></tr><tr><td class="bn">卡萨帝</td>
+<td><b>49.94</b><br><span class="up">▲3.70</span></td>
+<td>60.10%<br><span class="up">▲4.86pt</span></td>
+<td>57.27%<br><span class="up">▲4.37pt</span></td>
+<td>14.97%<br><span class="up">▲0.07pt</span></td>
+<td class="rk">3<span class="sub"> （上3）</span></td></tr><tr><td class="bn">统帅</td>
+<td><b>38.41</b><br><span class="down">▼0.68</span></td>
+<td>46.59%<br><span class="down">▼0.78pt</span></td>
+<td>43.77%<br><span class="down">▼1.14pt</span></td>
+<td>11.32%<br><span class="up">▲0.44pt</span></td>
+<td class="rk">4<span class="sub"> （上4）</span></td></tr><tr><td class="bn">整体</td>
+<td><b>50.90</b><br><span class="up">▲1.14</span></td>
+<td>61.19%<br><span class="up">▲1.72pt</span></td>
+<td>58.43%<br><span class="up">▲1.29pt</span></td>
+<td>15.23%<br><span class="down">▼0.36pt</span></td>
+<td class="rk">—</td></tr></tbody></table>
+</div>
+<h2><span class="idx">2</span>产业 × 品类大盘<small>结果</small></h2><div class="aisum"><span class="aisum-t">AI 总结</span>制冷海尔 70.43 居第 1、洗涤三品牌占据行业前三；视听 18.47（−7.36）垫底、厨电卡萨帝 52.17（+10.72）逆势大涨，产业分化明显。分化与商品卡同向：空调 106→15、热水器 180→39 断档，冰箱 86 条相对抗跌，品类供给差异正在放大产业间差距。</div>
+
+<details class="acc" open><summary><span class="acc-t">制冷<span class="acc-s">冰箱</span></span><span class="acc-k">AI 70.4/61.1/27.7</span></summary>
+<table class="tb"><thead><tr><th>品牌</th><th>AI竞争指数</th><th>提及率</th><th>推荐度</th><th>篇幅</th><th>排名</th></tr></thead><tbody><tr><td class="bn">海尔</td><td><b>70.43</b><br><span class="up">▲3.10</span></td>
+<td>83.3<br><span class="up">▲3.7</span></td><td>81.8<br><span class="up">▲4.4</span></td>
+<td>22.0<br><span class="down">▼0.6</span></td><td class="rk">1</td></tr><tr><td class="bn">卡萨帝</td><td><b>61.09</b><br><span class="up">▲0.22</span></td>
+<td>73.0<br><span class="up">▲1.9</span></td><td>71.2<br><span class="up">▲2.9</span></td>
+<td>16.9<br><span class="down">▼8.5</span></td><td class="rk">2</td></tr><tr><td class="bn">统帅</td><td><b>27.67</b><br><span class="down">▼3.86</span></td>
+<td>33.6<br><span class="down">▼4.3</span></td><td>32.1<br><span class="down">▼5.0</span></td>
+<td>6.9<br><span class="down">▼0.7</span></td><td class="rk">5</td></tr></tbody></table></details><details class="acc" ><summary><span class="acc-t">洗涤<span class="acc-s">洗衣机</span></span><span class="acc-k">AI 81.2/57.4/53.7</span></summary>
+<table class="tb"><thead><tr><th>品牌</th><th>AI竞争指数</th><th>提及率</th><th>推荐度</th><th>篇幅</th><th>排名</th></tr></thead><tbody><tr><td class="bn">海尔</td><td><b>81.18</b><br><span class="up">▲0.37</span></td>
+<td>96.0<br><span class="up">▲0.8</span></td><td>94.6<br><span class="up">▲1.6</span></td>
+<td>24.5<br><span class="down">▼3.1</span></td><td class="rk">1</td></tr><tr><td class="bn">卡萨帝</td><td><b>57.36</b><br><span class="up">▲3.36</span></td>
+<td>68.7<br><span class="up">▲4.4</span></td><td>65.9<br><span class="up">▲3.4</span></td>
+<td>17.7<br><span class="up">▲1.3</span></td><td class="rk">2</td></tr><tr><td class="bn">统帅</td><td><b>53.67</b><br><span class="down">▼2.84</span></td>
+<td>64.7<br><span class="down">▼3.7</span></td><td>59.7<br><span class="down">▼3.5</span></td>
+<td>19.5<br><span class="up">▲0.2</span></td><td class="rk">3</td></tr></tbody></table></details><details class="acc" ><summary><span class="acc-t">空调<span class="acc-s">空调</span></span><span class="acc-k">AI 53.2/43.8/31.0</span></summary>
+<table class="tb"><thead><tr><th>品牌</th><th>AI竞争指数</th><th>提及率</th><th>推荐度</th><th>篇幅</th><th>排名</th></tr></thead><tbody><tr><td class="bn">海尔</td><td><b>53.16</b><br><span class="up">▲3.13</span></td>
+<td>65.9<br><span class="up">▲5.0</span></td><td>61.3<br><span class="up">▲3.1</span></td>
+<td>11.4<br><span class="down">▼0.5</span></td><td class="rk">2</td></tr><tr><td class="bn">卡萨帝</td><td><b>43.80</b><br><span class="up">▲3.62</span></td>
+<td>53.0<br><span class="up">▲4.5</span></td><td>50.0<br><span class="up">▲4.2</span></td>
+<td>13.0<br><span class="up">▲0.8</span></td><td class="rk">3</td></tr><tr><td class="bn">统帅</td><td><b>30.97</b><br><span class="up">▲4.99</span></td>
+<td>38.1<br><span class="up">▲6.3</span></td><td>35.7<br><span class="up">▲5.4</span></td>
+<td>7.2<br><span class="up">▲1.6</span></td><td class="rk">7</td></tr></tbody></table></details><details class="acc" ><summary><span class="acc-t">水联网<span class="acc-s">热水器/净水</span></span><span class="acc-k">AI 75.7/66.7/41.3</span></summary>
+<table class="tb"><thead><tr><th>品牌</th><th>AI竞争指数</th><th>提及率</th><th>推荐度</th><th>篇幅</th><th>排名</th></tr></thead><tbody><tr><td class="bn">海尔</td><td><b>75.65</b><br><span class="down">▼1.90</span></td>
+<td>89.1<br><span class="down">▼1.0</span></td><td>86.9<br><span class="down">▼2.8</span></td>
+<td>26.3<br><span class="down">▼1.9</span></td><td class="rk">1</td></tr><tr><td class="bn">卡萨帝</td><td><b>66.67</b><br><span class="up">▲1.43</span></td>
+<td>79.3<br><span class="up">▲2.9</span></td><td>76.8<br><span class="up">▲0.4</span></td>
+<td>21.2<br><span class="up">▲0.7</span></td><td class="rk">2</td></tr><tr><td class="bn">统帅</td><td><b>41.32</b><br><span class="down">▼1.01</span></td>
+<td>50.0<br><span class="down">▼1.4</span></td><td>47.5<br><span class="down">▼1.4</span></td>
+<td>11.6<br><span class="up">▲0.7</span></td><td class="rk">4</td></tr></tbody></table></details><details class="acc" ><summary><span class="acc-t">厨电<span class="acc-s">油烟机/洗碗机</span></span><span class="acc-k">AI 52.2</span></summary>
+<table class="tb"><thead><tr><th>品牌</th><th>AI竞争指数</th><th>提及率</th><th>推荐度</th><th>篇幅</th><th>排名</th></tr></thead><tbody><tr><td class="bn">卡萨帝</td><td><b>52.17</b><br><span class="up">▲10.72</span></td>
+<td>63.8<br><span class="up">▲12.2</span></td><td>58.8<br><span class="up">▲12.9</span></td>
+<td>15.7<br><span class="up">▲3.3</span></td><td class="rk">3</td></tr></tbody></table></details><details class="acc" ><summary><span class="acc-t">视听<span class="acc-s">电视</span></span><span class="acc-k">AI 18.5/15.3</span></summary>
+<table class="tb"><thead><tr><th>品牌</th><th>AI竞争指数</th><th>提及率</th><th>推荐度</th><th>篇幅</th><th>排名</th></tr></thead><tbody><tr><td class="bn">海尔</td><td><b>18.47</b><br><span class="down">▼7.36</span></td>
+<td>24.3<br><span class="down">▼7.3</span></td><td>19.6<br><span class="down">▼8.6</span></td>
+<td>4.5<br><span class="down">▼5.0</span></td><td class="rk">7</td></tr><tr><td class="bn">卡萨帝</td><td><b>15.26</b><br><span class="up">▲2.61</span></td>
+<td>18.2<br><span class="up">▲3.2</span></td><td>17.5<br><span class="up">▲2.9</span></td>
+<td>4.9<br><span class="up">▲0.9</span></td><td class="rk">8</td></tr></tbody></table></details><details class="acc" ><summary><span class="acc-t">服务<span class="acc-s">服务</span></span><span class="acc-k">AI 85.6</span></summary>
+<table class="tb"><thead><tr><th>品牌</th><th>AI竞争指数</th><th>提及率</th><th>推荐度</th><th>篇幅</th><th>排名</th></tr></thead><tbody><tr><td class="bn">海尔</td><td><b>85.56</b><br><span class="up">▲0.46</span></td>
+<td>99.6<br><span class="up">▲0.1</span></td><td>99.4<br><span class="up">▲1.5</span></td>
+<td>29.8<br><span class="down">▼1.1</span></td><td class="rk">1</td></tr></tbody></table></details>
+
+<h2><span class="idx">3</span>商品露出（线上）<small>结果</small></h2><div class="aisum"><span class="aisum-t">AI 总结</span>商品卡日均 95→37（−61.1%），空调 106→15、热水器 180→39 降幅最陡，冰箱 86 条、电视 42 条相对抗跌；同期门店卡日均 344.1→683.6（+98.7%），露出重心由线上商品卡转向线下门店。线上走弱不是需求消失，而是供给与引用同步收缩的结果。</div>
+<div class="minis"><div class="card mini"><div class="mini-h">海尔</div><div class="mini-v">259</div><div class="mini-d"><span class="down">▼61%</span> 环比</div><div class="mini-f">日均 37 vs 95</div></div><div class="card mini"><div class="mini-h">卡萨帝</div><div class="mini-v">55</div><div class="mini-d"><span class="down">▼45%</span> 环比</div><div class="mini-f">日均 8 vs 14</div></div><div class="card mini"><div class="mini-h">统帅</div><div class="mini-v">38</div><div class="mini-d"><span class="down">▼61%</span> 环比</div><div class="mini-f">日均 5 vs 14</div></div></div>
+<div class="card" style="margin-top:8px">
+<table class="tb"><thead><tr><th>品类</th><th>海尔</th><th>卡萨帝</th><th>统帅</th></tr></thead><tbody><tr><td class="bn">冰箱</td><td><b>86</b><br><span class="down">▼58%</span></td><td><b>42</b><br><span class="up">▲133%</span></td><td><b>21</b><br><span class="down">▼16%</span></td></tr><tr><td class="bn">洗衣机</td><td><b>110</b><br><span class="down">▼30%</span></td><td><b>7</b><br><span class="down">▼74%</span></td><td><b>9</b><br><span class="down">▼70%</span></td></tr><tr><td class="bn">空调</td><td><b>15</b><br><span class="down">▼86%</span></td><td><b>2</b><br><span class="down">▼94%</span></td><td><b>5</b><br><span class="down">▼83%</span></td></tr><tr><td class="bn">热水器</td><td><b>39</b><br><span class="down">▼78%</span></td><td><b>4</b><br><span class="down">▼75%</span></td><td><b>3</b><br><span class="down">▼79%</span></td></tr><tr><td class="bn">净水器</td><td><b>4</b><br><span class="up">新增</span></td><td><b>0</b><br><span class="flat">—</span></td><td><b>0</b><br><span class="flat">—</span></td></tr><tr><td class="bn">油烟机</td><td class="na">不涉及</td><td><b>0</b><br><span class="down">▼100%</span></td><td class="na">不涉及</td></tr><tr><td class="bn">燃气灶</td><td class="na">不涉及</td><td><b>0</b><br><span class="flat">—</span></td><td class="na">不涉及</td></tr><tr><td class="bn">洗碗机</td><td class="na">不涉及</td><td><b>0</b><br><span class="flat">—</span></td><td class="na">不涉及</td></tr><tr><td class="bn">烤箱</td><td class="na">不涉及</td><td><b>0</b><br><span class="flat">—</span></td><td class="na">不涉及</td></tr><tr><td class="bn">电视</td><td><b>5</b><br><span class="down">▼67%</span></td><td><b>0</b><br><span class="flat">—</span></td><td class="na">不涉及</td></tr>
+<tr style="background:#f7f9fd"><td class="bn">合计</td><td><b>259</b><br><span class="down">▼61.1%</span></td><td><b>55</b><br><span class="down">▼45.0%</span></td><td><b>38</b><br><span class="down">▼61.2%</span></td></tr></tbody></table>
+</div>
+
+<h2><span class="idx">4</span>门店露出（线下）<small>结果</small></h2><div class="aisum"><span class="aisum-t">AI 总结</span>门店卡日均 344.1→683.6（+98.7%），海尔 4785 次、卡萨帝 1104 次，本期只有门店露出在放大；但 POI 绑定率仅 77.4%，抖音仍有 701 家待绑、1951 个门店问题。线下流量能否转成 AI 可引用的门店卡，取决于这批门店先认领、再绑定售券。</div>
+<div class="minis"><div class="card mini"><div class="mini-h">海尔</div>
+<div class="mini-v">4,785</div><div class="mini-d"><span class="up">▲98.6%</span> 环比</div>
+<div class="mini-f">日均 684 次 · <span class="up">▲99%</span></div></div><div class="card mini"><div class="mini-h">卡萨帝</div>
+<div class="mini-v">1,104</div><div class="mini-d"><span class="up">▲94.0%</span> 环比</div>
+<div class="mini-f">日均 158 次 · <span class="up">▲94%</span></div></div><div class="card mini"><div class="mini-h">统帅</div>
+<div class="mini-v">15</div><div class="mini-d"><span class="up">▲50.0%</span> 环比</div>
+<div class="mini-f">日均 2 次 · <span class="up">▲50%</span></div></div></div>
+<div class="card" style="margin-top:8px">
+<div style="font-size:12.5px;font-weight:600;margin-bottom:4px">本周被引用 TOP5 门店</div>
+<table class="tb"><thead><tr><th>门店 / 平台</th><th>上周→本周</th></tr></thead><tbody><tr><td class="bn nb">1. 海尔旗舰店(道外客运站店)卡萨帝城市体验中心<span class="sub"> · 豆包APP</span></td><td>10→<b>105</b></td></tr><tr><td class="bn nb">2. 海尔旗舰店(下元商贸中心店)<span class="sub"> · 豆包APP</span></td><td>5→<b>70</b></td></tr><tr><td class="bn nb">3. 海尔专卖店(中山港口世纪西路店)<span class="sub"> · 豆包APP</span></td><td>0→<b>55</b></td></tr><tr><td class="bn nb">4. 海尔专卖店(成都贝壳装饰店)<span class="sub"> · 豆包APP</span></td><td>2→<b>50</b></td></tr><tr><td class="bn nb">5. 海尔专卖店(庆安总店)<span class="sub"> · 豆包APP</span></td><td>0→<b>44</b></td></tr></tbody></table>
+</div>
+
+<h2><span class="idx">5</span>内容投放分析<small>原因</small></h2><div class="aisum"><span class="aisum-t">AI 总结</span>发布 1061 条（−61.7%）、被引用信源 144 条、累计引用 3419 次（−89.6%）；根因是洗涤国内市场小微 1256→0 条，它上周贡献了 81% 的大盘引用。单条平均引用降到 3.22 次，铺量已经失效，单产与信源结构才是变量；品牌指数尚未同步走弱，说明托底内容在起作用。</div>
+<div class="minis two"><div class="card mini"><div class="mini-h">发布信源</div><div class="mini-v">1,061<span class="u">条</span></div>
+<div class="mini-d">▼61.7% 环比</div><div class="mini-f">条</div></div><div class="card mini"><div class="mini-h">被引用信源</div><div class="mini-v">144<span class="u">条</span></div>
+<div class="mini-d">▼80.7% 环比</div><div class="mini-f">条 · 占 13.6%</div></div><div class="card mini"><div class="mini-h">累计引用次数</div><div class="mini-v">3,419<span class="u">次</span></div>
+<div class="mini-d">▼89.6% 环比</div><div class="mini-f">次</div></div><div class="card mini"><div class="mini-h">单条平均引用</div><div class="mini-v">3.22<span class="u">次/条</span></div>
+<div class="mini-d">▼0.7% 环比</div><div class="mini-f">次/条</div></div></div>
+<div class="card" style="margin-top:8px">
+<div style="font-size:12.5px;font-weight:600">文章 vs 视频（引用效率）</div>
+<div class="bar">
+<div class="row"><span class="lbl">文章</span><span class="trk"><span class="fil" style="width:100%;background:#0F62FE"></span></span><span class="val">1,787 次</span></div>
+<div class="row"><span class="lbl">视频</span><span class="trk"><span class="fil" style="width:4.9%;background:#7aa7ff"></span></span><span class="val">88 次</span></div>
+</div>
+<div class="note">本周文章 691 条贡献 1,787 次引用（单条 2.59 次），视频 327 条仅 88 次（单条 0.27 次）——<b>视频内容产出占 32% 但引用贡献不足 5%</b>。</div>
+</div>
+<div class="card">
+<div style="font-size:12.5px;font-weight:600;margin-bottom:4px">优秀小微 TOP3（文章引用数 → 单条均 → 发布数）</div>
+<table class="tb"><thead><tr><th>小微</th><th>发布</th><th>文章被引/占比</th><th>视频被引</th><th>单条均</th></tr></thead><tbody><tr><td class="bn">视听国内市场小微</td><td>186</td><td>45<span class="sub">/24%</span></td><td>0</td><td><b>2.1</b></td></tr><tr><td class="bn">中国区营销平台</td><td>29</td><td>25<span class="sub">/86%</span></td><td>0</td><td><b>37.2</b></td></tr><tr><td class="bn">中国区卡萨帝小微</td><td>14</td><td>14<span class="sub">/100%</span></td><td>0</td><td><b>99.4</b></td></tr></tbody></table>
+<div style="font-size:12.5px;font-weight:600;margin:12px 0 4px">差异小微 TOP3（同口径倒序）</div>
+<table class="tb"><thead><tr><th>小微</th><th>发布</th><th>文章被引/占比</th><th>视频被引</th><th>单条均</th></tr></thead><tbody><tr><td class="bn">南昌市场小微</td><td>36</td><td>0<span class="sub">/0%</span></td><td>0</td><td><b>0.0</b></td></tr><tr><td class="bn">长春市场小微</td><td>33</td><td>0<span class="sub">/0%</span></td><td>0</td><td><b>0.0</b></td></tr><tr><td class="bn">690兰州市场小微</td><td>32</td><td>0<span class="sub">/0%</span></td><td>0</td><td><b>0.0</b></td></tr></tbody></table>
+<div class="note">中国区卡萨帝小微 14 条内容换来 1,028 次引用（单条 73.4 次），是本周单产最高的样本；视听国内市场小微 186 条仅 337 次（1.81 次/条），铺量但单产低。</div>
+</div>
+
+<h2><span class="idx">6</span>门店 POI（本地生活）<small>原因</small></h2><div class="aisum"><span class="aisum-t">AI 总结</span>抖音绑定率 77.4% 落后高德 94.3%；抖音待绑 701 家、门店问题 1951 个，是高德（759 个）的数倍，而抖音认领已达 12482 家。绑定正常只是卖券资格，不等于已售券：抖音本周售券 8295 张（核销率 47.97%、店均 0.86），高德 246 张、美团 215 张——补抖音待绑与门店问题是把资格转成售券的最短路径。</div>
+<div class="minis"><div class="card mini poi-card"><div class="mini-h">抖音 · 认领<span class="poi-asof">12-23</span></div><div class="mini-v">12,482<span class="u">家</span></div><div class="mini-d">绑定 77.4% · 问题 15.6%</div><div class="mini-f">售券 <b>8,295</b> ▼3.8%</div><div class="mini-f">核销 48.0% · 店均 0.86</div><div class="mini-f">待绑 701 · 问题 1,951</div></div><div class="card mini poi-card"><div class="mini-h">高德 · 认领<span class="poi-asof">12-23</span></div><div class="mini-v">14,665<span class="u">家</span></div><div class="mini-d">绑定 94.3% · 问题 5.2%</div><div class="mini-f">售券 <b>246</b> ▼8.2%</div><div class="mini-f">核销 49.6% · 店均 0.02</div><div class="mini-f">待绑 0 · 问题 759</div></div><div class="card mini poi-card"><div class="mini-h">美团 · 认领<span class="poi-asof">12-23</span></div><div class="mini-v">7,826<span class="u">家</span></div><div class="mini-d">绑定 96.0% · 问题 4.0%</div><div class="mini-f">售券 <b>215</b> ▲190.5%</div><div class="mini-f">核销 50.7% · 店均 0.03</div><div class="mini-f">待绑 2 · 问题 311</div></div></div>
+<div class="card">
+<div style="font-size:12.5px;font-weight:600;margin-bottom:6px">33 小微分布（认领 / 绑定率 / 售券 / 核销率 / 店均·周）</div>
+<div class="tabs"><div class="tab on" onclick="showTab(this,'抖音')">抖音<span class="tv">售券 8,295 · 核销率 48.0%</span></div><div class="tab" onclick="showTab(this,'高德')">高德<span class="tv">售券 246 · 核销率 49.6%</span></div><div class="tab" onclick="showTab(this,'美团')">美团<span class="tv">售券 215 · 核销率 50.7%</span></div></div>
+<div class="pane on" data-plat="抖音"><div class="pt-sub">平台 认领 12,482 · 绑定率 77.4% · 问题率 15.6% ／ 本周售券 8,295 · 核销率 48.0%</div><table class="tb" style="table-layout:fixed"><colgroup><col style="width:30%"><col style="width:13%"><col style="width:14%"><col style="width:13%"><col style="width:14%"><col style="width:16%"></colgroup><thead><tr><th>小微</th><th>认领</th><th>绑定率</th><th>售券</th><th>核销率</th><th>店均</th></tr></thead><tbody><tr class=""><td class="bn">南京市场小微<br><span class="sub">问题 30</span></td><td>327</td><td>90.8%</td><td>479</td><td>68.3%</td><td>1.61</td></tr><tr class=""><td class="bn">武汉市场小微<br><span class="sub">问题 58</span></td><td>504</td><td>88.5%</td><td>372</td><td>44.9%</td><td>0.83</td></tr><tr class=""><td class="bn">深圳市场小微<br><span class="sub">问题 22</span></td><td>199</td><td>88.9%</td><td>339</td><td>36.3%</td><td>1.92</td></tr><tr class=""><td class="bn">沈阳市场小微<br><span class="sub">问题 50</span></td><td>426</td><td>88.3%</td><td>317</td><td>44.5%</td><td>0.84</td></tr><tr class=""><td class="bn">西安市场小微<br><span class="sub">问题 51</span></td><td>343</td><td>85.1%</td><td>278</td><td>35.6%</td><td>0.95</td></tr><tr class=""><td class="bn">石家庄市场小微<br><span class="sub">问题 38</span></td><td>445</td><td>91.5%</td><td>242</td><td>31.4%</td><td>0.59</td></tr><tr class=""><td class="bn">合肥市场小微<br><span class="sub">问题 52</span></td><td>481</td><td>89.2%</td><td>239</td><td>3.8%</td><td>0.56</td></tr><tr class=""><td class="bn">北京市场小微<br><span class="sub">问题 15</span></td><td>146</td><td>89.7%</td><td>223</td><td>18.8%</td><td>1.70</td></tr><tr class=""><td class="bn">杭州市场小微<br><span class="sub">问题 35</span></td><td>191</td><td>81.7%</td><td>184</td><td>37.0%</td><td>1.18</td></tr><tr class=""><td class="bn">青岛市场小微<br><span class="sub">问题 17</span></td><td>419</td><td>95.9%</td><td>138</td><td>5.8%</td><td>0.34</td></tr><tr class="xw-extra"><td class="bn">太原市场小微<br><span class="sub">问题 37</span></td><td>379</td><td>90.2%</td><td>121</td><td>47.1%</td><td>0.35</td></tr><tr class="xw-extra"><td class="bn">广州市场小微<br><span class="sub">问题 24</span></td><td>202</td><td>88.1%</td><td>105</td><td>61.0%</td><td>0.59</td></tr><tr class="xw-extra"><td class="bn">成都市场小微<br><span class="sub">问题 27</span></td><td>497</td><td>94.6%</td><td>96</td><td>43.8%</td><td>0.20</td></tr><tr class="xw-extra"><td class="bn">郑州市场小微<br><span class="sub">问题 83</span></td><td>1,096</td><td>92.4%</td><td>88</td><td>18.2%</td><td>0.09</td></tr><tr class="xw-extra"><td class="bn">内蒙古市场小微<br><span class="sub">问题 1</span></td><td>66</td><td>98.5%</td><td>81</td><td>32.1%</td><td>1.25</td></tr><tr class="xw-extra"><td class="bn">乌鲁木齐市场小微<br><span class="sub">问题 30</span></td><td>145</td><td>79.3%</td><td>77</td><td>28.6%</td><td>0.67</td></tr><tr class="xw-extra"><td class="bn">重庆市场小微<br><span class="sub">问题 35</span></td><td>246</td><td>85.8%</td><td>67</td><td>35.8%</td><td>0.32</td></tr><tr class="xw-extra"><td class="bn">天津市场小微<br><span class="sub">问题 23</span></td><td>187</td><td>87.7%</td><td>67</td><td>23.9%</td><td>0.41</td></tr><tr class="xw-extra"><td class="bn">哈尔滨市场小微<br><span class="sub">问题 14</span></td><td>152</td><td>90.8%</td><td>58</td><td>20.7%</td><td>0.42</td></tr><tr class="xw-extra"><td class="bn">福州市场小微<br><span class="sub">问题 41</span></td><td>447</td><td>90.8%</td><td>49</td><td>6.1%</td><td>0.12</td></tr><tr class="xw-extra"><td class="bn">济宁市场小微<br><span class="sub">问题 49</span></td><td>252</td><td>80.6%</td><td>48</td><td>31.2%</td><td>0.24</td></tr><tr class="xw-extra"><td class="bn">无锡市场小微<br><span class="sub">问题 11</span></td><td>126</td><td>91.3%</td><td>47</td><td>21.3%</td><td>0.41</td></tr><tr class="xw-extra"><td class="bn">济南市场小微<br><span class="sub">问题 28</span></td><td>284</td><td>90.1%</td><td>38</td><td>55.3%</td><td>0.15</td></tr><tr class="xw-extra"><td class="bn">长春市场小微<br><span class="sub">问题 20</span></td><td>116</td><td>82.8%</td><td>32</td><td>3.1%</td><td>0.33</td></tr><tr class="xw-extra"><td class="bn">宁波市场小微<br><span class="sub">问题 43</span></td><td>223</td><td>80.7%</td><td>29</td><td>34.5%</td><td>0.16</td></tr><tr class="xw-extra"><td class="bn">长沙市场小微<br><span class="sub">问题 32</span></td><td>535</td><td>94.0%</td><td>26</td><td>26.9%</td><td>0.05</td></tr><tr class="xw-extra"><td class="bn">贵州市场小微<br><span class="sub">问题 49</span></td><td>547</td><td>91.0%</td><td>22</td><td>13.6%</td><td>0.04</td></tr><tr class="xw-extra"><td class="bn">南宁市场小微<br><span class="sub">问题 13</span></td><td>384</td><td>96.6%</td><td>22</td><td>27.3%</td><td>0.06</td></tr><tr class="xw-extra"><td class="bn">上海市场小微<br><span class="sub">问题 5</span></td><td>35</td><td>85.7%</td><td>21</td><td>0.0%</td><td>0.70</td></tr><tr class="xw-extra"><td class="bn">690兰州市场小微<br><span class="sub">问题 44</span></td><td>356</td><td>87.6%</td><td>16</td><td>0.0%</td><td>0.05</td></tr><tr class="xw-extra"><td class="bn">南昌市场小微<br><span class="sub">问题 46</span></td><td>476</td><td>90.3%</td><td>15</td><td>20.0%</td><td>0.03</td></tr><tr class="xw-extra"><td class="bn">海口市场小微<br><span class="sub">问题 19</span></td><td>142</td><td>86.6%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">厨电国内市场小微<br><span class="sub">问题 0</span></td><td>0</td><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody></table><div class="more" onclick="const t=this.closest('.pane').querySelectorAll('tr.xw-extra');t.forEach(r=>r.style.display='table-row');this.remove()">展开全部 33 个小微（还有 23 个）▾</div><div class="note" style="margin:6px 2px 0">名册：用户提供 33 小微（token 映射：兰州→690兰州、内蒙→内蒙古、新疆→乌鲁木齐）。表内 33 行 10,374 家；名册外 405 家（昆明）、未归属 1,703 家进缺口池。售券按小微覆盖 3,936 张（名册外昆明 15 张、未归属小微 4,344 张不进表）。</div></div><div class="pane" data-plat="高德"><div class="pt-sub">平台 认领 14,665 · 绑定率 94.3% · 问题率 5.2% ／ 本周售券 246 · 核销率 49.6%</div><table class="tb" style="table-layout:fixed"><colgroup><col style="width:30%"><col style="width:13%"><col style="width:14%"><col style="width:13%"><col style="width:14%"><col style="width:16%"></colgroup><thead><tr><th>小微</th><th>认领</th><th>绑定率</th><th>售券</th><th>核销率</th><th>店均</th></tr></thead><tbody><tr class=""><td class="bn">郑州市场小微<br><span class="sub">待绑 0 · 问题 54</span></td><td>1,259</td><td>95.5%</td><td>—</td><td>—</td><td>—</td></tr><tr class=""><td class="bn">合肥市场小微<br><span class="sub">待绑 0 · 问题 23</span></td><td>711</td><td>96.6%</td><td>—</td><td>—</td><td>—</td></tr><tr class=""><td class="bn">长沙市场小微<br><span class="sub">待绑 0 · 问题 43</span></td><td>685</td><td dn>93.7%</td><td>—</td><td>—</td><td>—</td></tr><tr class=""><td class="bn">重庆市场小微<br><span class="sub">待绑 0 · 问题 20</span></td><td>646</td><td dn>93.8%</td><td>—</td><td>—</td><td>—</td></tr><tr class=""><td class="bn">福州市场小微<br><span class="sub">待绑 0 · 问题 45</span></td><td>633</td><td dn>92.1%</td><td>—</td><td>—</td><td>—</td></tr><tr class=""><td class="bn">武汉市场小微<br><span class="sub">待绑 0 · 问题 19</span></td><td>619</td><td>96.1%</td><td>—</td><td>—</td><td>—</td></tr><tr class=""><td class="bn">石家庄市场小微<br><span class="sub">待绑 0 · 问题 15</span></td><td>598</td><td>97.2%</td><td>—</td><td>—</td><td>—</td></tr><tr class=""><td class="bn">太原市场小微<br><span class="sub">待绑 0 · 问题 21</span></td><td>588</td><td>95.9%</td><td>—</td><td>—</td><td>—</td></tr><tr class=""><td class="bn">南昌市场小微<br><span class="sub">待绑 0 · 问题 10</span></td><td>542</td><td>97.6%</td><td>—</td><td>—</td><td>—</td></tr><tr class=""><td class="bn">沈阳市场小微<br><span class="sub">待绑 0 · 问题 18</span></td><td>540</td><td>96.5%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">青岛市场小微<br><span class="sub">待绑 0 · 问题 19</span></td><td>540</td><td>96.5%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">成都市场小微<br><span class="sub">待绑 0 · 问题 22</span></td><td>533</td><td>95.7%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">济宁市场小微<br><span class="sub">待绑 0 · 问题 67</span></td><td>533</td><td dn>87.2%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">济南市场小微<br><span class="sub">待绑 0 · 问题 23</span></td><td>516</td><td>95.5%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">南宁市场小微<br><span class="sub">待绑 0 · 问题 23</span></td><td>496</td><td>95.4%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">天津市场小微<br><span class="sub">待绑 0 · 问题 28</span></td><td>486</td><td dn>94.0%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">贵州市场小微<br><span class="sub">待绑 0 · 问题 3</span></td><td>444</td><td>99.3%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">西安市场小微<br><span class="sub">待绑 0 · 问题 10</span></td><td>432</td><td>97.2%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">深圳市场小微<br><span class="sub">待绑 0 · 问题 52</span></td><td>410</td><td dn>85.9%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">690兰州市场小微<br><span class="sub">待绑 0 · 问题 8</span></td><td>389</td><td>97.7%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">广州市场小微<br><span class="sub">待绑 0 · 问题 18</span></td><td>346</td><td>94.8%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">北京市场小微<br><span class="sub">待绑 0 · 问题 25</span></td><td>283</td><td dn>90.5%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">杭州市场小微<br><span class="sub">待绑 0 · 问题 30</span></td><td>277</td><td dn>88.8%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">南京市场小微<br><span class="sub">待绑 0 · 问题 28</span></td><td>253</td><td dn>88.5%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">乌鲁木齐市场小微<br><span class="sub">待绑 0 · 问题 6</span></td><td>240</td><td>95.8%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">哈尔滨市场小微<br><span class="sub">待绑 0 · 问题 4</span></td><td>239</td><td>97.5%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">宁波市场小微<br><span class="sub">待绑 0 · 问题 19</span></td><td>234</td><td dn>91.0%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">无锡市场小微<br><span class="sub">待绑 0 · 问题 22</span></td><td>185</td><td dn>88.1%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">长春市场小微<br><span class="sub">待绑 0 · 问题 12</span></td><td>169</td><td dn>91.7%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">上海市场小微<br><span class="sub">待绑 0 · 问题 42</span></td><td>153</td><td dn>71.9%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">内蒙古市场小微<br><span class="sub">待绑 0 · 问题 6</span></td><td>153</td><td>95.4%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">海口市场小微<br><span class="sub">待绑 0 · 问题 1</span></td><td>143</td><td>97.9%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">厨电国内市场小微<br><span class="sub">问题 0</span></td><td>0</td><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody></table><div class="more" onclick="const t=this.closest('.pane').querySelectorAll('tr.xw-extra');t.forEach(r=>r.style.display='table-row');this.remove()">展开全部 33 个小微（还有 23 个）▾</div><div class="note" style="margin:6px 2px 0">名册：用户提供 33 小微（token 映射）。表内 33 行 14,275 家；名册外 390 家（昆明）。该平台小微级售券由大数据周表接入后展示；认领/绑定/问题为小微实时口径。</div></div><div class="pane" data-plat="美团"><div class="pt-sub">平台 认领 7,826 · 绑定率 96.0% · 问题率 4.0% ／ 本周售券 215 · 核销率 50.7%</div><table class="tb" style="table-layout:fixed"><colgroup><col style="width:30%"><col style="width:13%"><col style="width:14%"><col style="width:13%"><col style="width:14%"><col style="width:16%"></colgroup><thead><tr><th>小微</th><th>认领</th><th>绑定率</th><th>售券</th><th>核销率</th><th>店均</th></tr></thead><tbody><tr class=""><td class="bn">郑州市场小微<br><span class="sub">待绑 0 · 问题 11</span></td><td>532</td><td>97.9%</td><td>—</td><td>—</td><td>—</td></tr><tr class=""><td class="bn">合肥市场小微<br><span class="sub">待绑 0 · 问题 12</span></td><td>394</td><td>97.0%</td><td>—</td><td>—</td><td>—</td></tr><tr class=""><td class="bn">太原市场小微<br><span class="sub">待绑 0 · 问题 9</span></td><td>390</td><td>97.7%</td><td>—</td><td>—</td><td>—</td></tr><tr class=""><td class="bn">690兰州市场小微<br><span class="sub">待绑 0 · 问题 6</span></td><td>385</td><td>98.4%</td><td>—</td><td>—</td><td>—</td></tr><tr class=""><td class="bn">青岛市场小微<br><span class="sub">待绑 0 · 问题 17</span></td><td>364</td><td dn>95.3%</td><td>—</td><td>—</td><td>—</td></tr><tr class=""><td class="bn">沈阳市场小微<br><span class="sub">待绑 0 · 问题 6</span></td><td>355</td><td>98.3%</td><td>—</td><td>—</td><td>—</td></tr><tr class=""><td class="bn">成都市场小微<br><span class="sub">待绑 0 · 问题 20</span></td><td>334</td><td dn>94.0%</td><td>—</td><td>—</td><td>—</td></tr><tr class=""><td class="bn">贵州市场小微<br><span class="sub">待绑 0 · 问题 5</span></td><td>301</td><td>98.3%</td><td>—</td><td>—</td><td>—</td></tr><tr class=""><td class="bn">乌鲁木齐市场小微<br><span class="sub">待绑 0 · 问题 7</span></td><td>294</td><td>97.6%</td><td>—</td><td>—</td><td>—</td></tr><tr class=""><td class="bn">重庆市场小微<br><span class="sub">待绑 0 · 问题 19</span></td><td>274</td><td dn>93.1%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">福州市场小微<br><span class="sub">待绑 0 · 问题 15</span></td><td>267</td><td dn>94.4%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">西安市场小微<br><span class="sub">待绑 0 · 问题 13</span></td><td>266</td><td dn>95.1%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">哈尔滨市场小微<br><span class="sub">待绑 0 · 问题 4</span></td><td>244</td><td>98.4%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">济南市场小微<br><span class="sub">待绑 0 · 问题 10</span></td><td>235</td><td dn>95.7%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">长沙市场小微<br><span class="sub">待绑 0 · 问题 2</span></td><td>231</td><td>99.1%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">石家庄市场小微<br><span class="sub">待绑 0 · 问题 23</span></td><td>221</td><td dn>89.6%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">武汉市场小微<br><span class="sub">待绑 0 · 问题 14</span></td><td>216</td><td dn>93.5%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">天津市场小微<br><span class="sub">待绑 0 · 问题 6</span></td><td>209</td><td>97.1%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">南昌市场小微<br><span class="sub">待绑 0 · 问题 2</span></td><td>208</td><td>99.0%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">深圳市场小微<br><span class="sub">待绑 0 · 问题 6</span></td><td>178</td><td>96.6%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">杭州市场小微<br><span class="sub">待绑 0 · 问题 6</span></td><td>174</td><td>96.6%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">广州市场小微<br><span class="sub">待绑 0 · 问题 5</span></td><td>169</td><td>97.0%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">北京市场小微<br><span class="sub">待绑 0 · 问题 12</span></td><td>166</td><td dn>92.8%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">南京市场小微<br><span class="sub">待绑 0 · 问题 14</span></td><td>163</td><td dn>91.4%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">南宁市场小微<br><span class="sub">待绑 0 · 问题 4</span></td><td>159</td><td>97.5%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">上海市场小微<br><span class="sub">待绑 0 · 问题 22</span></td><td>157</td><td dn>86.0%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">济宁市场小微<br><span class="sub">待绑 0 · 问题 4</span></td><td>137</td><td>97.1%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">内蒙古市场小微<br><span class="sub">待绑 0 · 问题 8</span></td><td>130</td><td dn>93.8%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">长春市场小微<br><span class="sub">待绑 0 · 问题 9</span></td><td>125</td><td dn>92.8%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">无锡市场小微<br><span class="sub">待绑 0 · 问题 12</span></td><td>119</td><td dn>89.9%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">宁波市场小微<br><span class="sub">待绑 0 · 问题 2</span></td><td>108</td><td>98.1%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">海口市场小微<br><span class="sub">待绑 0 · 问题 1</span></td><td>84</td><td>98.8%</td><td>—</td><td>—</td><td>—</td></tr><tr class="xw-extra"><td class="bn">厨电国内市场小微<br><span class="sub">问题 0</span></td><td>0</td><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody></table><div class="more" onclick="const t=this.closest('.pane').querySelectorAll('tr.xw-extra');t.forEach(r=>r.style.display='table-row');this.remove()">展开全部 33 个小微（还有 23 个）▾</div><div class="note" style="margin:6px 2px 0">名册：用户提供 33 小微（token 映射）。表内 33 行 7,589 家；名册外 235 家（昆明）。该平台小微级售券由大数据周表接入后展示；认领/绑定/问题为小微实时口径。</div></div>
+<script>function showTab(el,p){el.parentNode.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');const card=el.closest('.card');card.querySelectorAll('.pane').forEach(x=>x.classList.toggle('on',x.getAttribute('data-plat')===p));}</script>
+</div>
+<div class="card"><div class="chain">
+<div>① 平台差异：高德绑定率 94.3% 高于抖音 77.4%，但高德本周售券仅 246 张、抖音 8,295 张（占 94.7%）；高德/美团有资格没转成售券。</div><div>② 小微异常：有券无核销——长春市场小微 32 张 / 核销 3.1%；合肥市场小微 239 张 / 核销 3.8%；青岛市场小微 138 张 / 核销 5.8%；有资格无券——海口市场小微（绑定 123 家）</div><div>③ 缺口池：待绑定 703 家、门店问题 3,021 家（问题率 8.6%）；抖音问题 1,951 家（占抖音认领 15.6%），是高德 759 家的 2.6 倍。</div><div>④ 与门店露出联动：本周三品牌 AI 引用门店合计 5,904 家次（海尔 4,785 / 卡萨帝 1,104 / 统帅 15）；认领/绑定是门店卡出现的前置条件，GEO 门店卡×小微映射待接入。</div>
+</div><div class="note">认领 / 绑定 / 待绑 / 门店问题为 2026-12-23 快照（不归周、不做环比）；售券 / 核销率 / 店均为 W50 周口径。绑定率 = 绑定正常 ÷ 认领；问题率 = 门店问题 ÷ 认领。小微名册 = 用户提供的 33 小微（本地生活「门店所属小微」按 token 映射）；名册外归「其他」，不丢弃。</div></div>
+
+
+
+<h2><span class="idx">7</span>归因链<small>为什么跌</small></h2>
+<div class="card"><div class="ai-h">主因：洗涤国内市场小微停更，发布1256→0条</div><div class="chain"><div>① <b>「洗涤国内市场小微」发布1256→0条，引用26572→0次</b><br><span style="color:#5B6675">单一小微停更即抹去上周大部分高权重引用</span><br><span style="color:#0F62FE;font-weight:600">→ 本周立即恢复该小微发布，先补量再挑内容</span></div><div>② <b>大盘发布-61.7%、引用-89.6%，海尔AI指数同步+0.39</b><br><span style="color:#5B6675">引用塌方尚未传导到品牌指数，门店卡与卡萨帝内容在托底</span><br><span style="color:#0F62FE;font-weight:600">→ 把发布量作为下周刚性指标卡口</span></div><div>③ <b>反向验证：中国区卡萨帝小微14条带来1392次，单条99.43次，带动卡萨帝AI上行</b><br><span style="color:#5B6675">高单产小体量即可撬动品牌指标，说明单产优先于铺量</span><br><span style="color:#0F62FE;font-weight:600">→ 复制该小微的选题与信源结构到三个规模小微</span></div></div><div class="ai-so">本周的分化不是「大盘自然回落」——大盘反而小幅上行，落差来自可定位的供给事故：洗涤口径停更抽走了上周占比最高的引用来源；逆势上行的卡萨帝反过来证明，单产高的内容仍能穿透。</div><div class="ai-meta"><span class="b b-ok">规则兜底</span><span>置信度 高</span><span>依据 F1/F2/F5/F6</span><span>2026-12-23 15:05</span></div></div>
+
+<div class="foot">数据来源：GEO 监测&amp;诊断、本地生活管理<br>生成 2026-12-14 · 下周同期自动对比</div>
+</main></div></body></html>
