@@ -1,0 +1,2289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>监测配额管理 · GEO 运营工作台</title>
+<style>
+:root {
+  --primary: #1677ff;
+  --primary-hover: #0d63e6;
+  --primary-weak: #eef5ff;
+  --primary-line: #b9d4ff;
+  --blue: #0866e8;
+  --blue-active: #3f86f7;
+  --page-bg: #f0f2f6;
+  --card: #ffffff;
+  --text: #1f2937;
+  --text-2: #475467;
+  --muted: #667085;
+  --faint: #98a2b3;
+  --line: #e6e9f0;
+  --line-soft: #eef1f5;
+  --green: #0e9f6e;
+  --green-dark: #067647;
+  --green-soft: #ecfdf3;
+  --green-line: #abefc6;
+  --orange: #b54708;
+  --orange-soft: #fffaeb;
+  --orange-line: #fedf89;
+  --red: #d92d20;
+  --red-soft: #fef3f2;
+  --red-line: #fecdca;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .04);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--page-bg);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+form { margin: 0; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+a { color: var(--primary); text-decoration: none; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid rgba(22, 119, 255, .55); outline-offset: 1px; }
+.icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.icon.sm { width: 14px; height: 14px; }
+.icon.xs { width: 12px; height: 12px; }
+.svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.mono, .num, .money, .times { font-variant-numeric: tabular-nums; }
+
+/* ---------------- H-work shell ---------------- */
+.topbar {
+  height: 46px; background: #fff; display: flex; align-items: center;
+  padding: 0 18px 0 14px; position: relative; z-index: 60;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, .06);
+}
+.logo-area { display: flex; align-items: center; gap: 8px; width: 212px; flex: none; }
+.logo-mark {
+  width: 27px; height: 27px; border-radius: 50%;
+  background: linear-gradient(145deg, #14a3ff, #005bf9);
+  color: #fff; font-weight: 700; font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.28);
+}
+.logo-text { font-size: 16px; font-weight: 700; letter-spacing: -.2px; color: #101828; }
+.topnav { display: flex; align-items: center; gap: 22px; flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
+.topnav-item { display: inline-flex; align-items: center; gap: 4px; color: #344054; font-size: 13px; height: 46px; }
+.topnav-item:hover { color: var(--primary); }
+.topbar-right { display: flex; align-items: center; gap: 15px; color: #344054; flex: none; }
+.community { display: inline-flex; align-items: center; background: #7c5cff; color: #fff; border-radius: 4px; padding: 3px 8px; font-size: 11px; position: relative; }
+.community .new { position: absolute; top: -8px; right: -8px; background: #ff3b30; border-radius: 8px; padding: 1px 4px; font-size: 9px; line-height: 12px; }
+.top-icon { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; color: #344054; border-radius: 4px; }
+.top-icon:hover { background: #f2f4f7; color: var(--primary); }
+.user { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #344054; margin-left: 2px; }
+.avatar { width: 25px; height: 25px; border-radius: 50%; background: #0f5bd7; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; }
+
+.layout { height: calc(100vh - 46px); display: flex; min-height: 0; }
+.sidebar { width: 220px; flex: none; background: var(--blue); color: #fff; display: flex; flex-direction: column; overflow: hidden; position: relative; z-index: 2; }
+.geo-title { font-size: 18px; font-weight: 700; padding: 15px 18px 12px; letter-spacing: .2px; display: flex; align-items: center; gap: 7px; }
+.geo-title .geo-glyph { width: 24px; height: 24px; border-radius: 7px; background: rgba(255,255,255,.16); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; letter-spacing: 0; }
+.side-nav { padding: 0 0 12px; overflow-y: auto; flex: 1; }
+.side-nav::-webkit-scrollbar { width: 0; }
+.side-item { display: flex; align-items: center; gap: 9px; min-height: 41px; padding: 0 16px; color: rgba(255,255,255,.94); font-size: 13px; }
+.side-item:hover { background: rgba(255,255,255,.08); }
+.side-item .icon { width: 17px; height: 17px; opacity: .95; }
+.side-item .caret { margin-left: auto; width: 14px; height: 14px; opacity: .85; transition: transform .15s ease; }
+.side-item.open .caret { transform: rotate(180deg); }
+.side-sub { padding: 2px 0 4px; }
+.side-sub-item { display: flex; align-items: center; height: 38px; padding-left: 47px; color: rgba(255,255,255,.90); font-size: 13px; }
+.side-sub-item:hover { background: rgba(255,255,255,.08); }
+.side-sub-item.active { background: var(--blue-active); color: #fff; font-weight: 600; margin: 0 10px; border-radius: 5px; padding-left: 37px; height: 39px; box-shadow: 0 2px 6px rgba(0, 40, 120, .12); }
+.side-foot { border-top: 1px solid rgba(255,255,255,.15); height: 43px; flex: none; display: flex; align-items: center; gap: 9px; padding: 0 16px; font-size: 13px; color: rgba(255,255,255,.92); }
+.side-foot .icon { width: 16px; height: 16px; }
+
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--page-bg); position: relative; }
+.appnav {
+  height: 39px; flex: none; background: #fff; display: flex; align-items: center; gap: 23px;
+  padding: 0 18px; white-space: nowrap; overflow: hidden; color: #475467; font-size: 13px;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, .05); position: relative; z-index: 5;
+}
+.appnav-item { display: inline-flex; align-items: center; height: 39px; }
+.appnav-item:hover { color: var(--primary); }
+.appnav-sep { width: 1px; height: 12px; background: #e4e7ec; margin: 0 -9px; }
+.content { flex: 1; min-height: 0; overflow-y: auto; padding: 9px 18px 16px; }
+
+/* ---------------- Page head ---------------- */
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 9px; min-height: 38px; }
+.page-title-wrap { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.page-head h1 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; color: #1d2939; letter-spacing: .2px; white-space: nowrap; }
+.page-desc { font-size: 12px; color: #8a94a6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.head-actions { display: flex; align-items: center; gap: 9px; flex: none; }
+.btn {
+  height: 32px; padding: 0 14px; border-radius: 4px; border: 1px solid #d0d7e2;
+  background: #fff; color: #344054; font-size: 13px; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  transition: border-color .12s ease, background .12s ease, color .12s ease;
+}
+.btn:hover { border-color: #9dbffc; color: var(--primary); background: #fbfdff; }
+.btn.query { border-color: var(--primary); color: var(--primary); }
+.btn.small { height: 29px; padding: 0 11px; font-size: 12.5px; }
+.btn-brand {
+  height: 34px; padding: 0 16px; border-radius: 4px; border: 1px solid var(--primary);
+  background: var(--primary); color: #fff; font-weight: 500; font-size: 13px; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  box-shadow: 0 1px 2px rgba(22, 119, 255, .25); transition: background .12s ease;
+}
+.btn-brand:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.btn-ghost { height: 34px; padding: 0 11px; background: #fff; border: 1px solid #d8dee7; color: #475467; border-radius: 4px; display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; white-space: nowrap; }
+.btn-ghost:hover { border-color: #a8c8ff; color: var(--primary); background: #fbfdff; }
+.link-btn { background: none; border: 0; padding: 0; color: var(--primary); font-size: inherit; display: inline-flex; align-items: center; gap: 2px; }
+.link-btn:hover { color: var(--primary-hover); text-decoration: underline; }
+.icon-btn { width: 30px; height: 30px; border-radius: 5px; border: 0; background: transparent; color: #667085; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.icon-btn:hover { background: #f2f4f7; color: #344054; }
+
+/* ---------------- Auto recharge banner ---------------- */
+.auto-banner {
+  min-height: 36px; margin-bottom: 8px; padding: 6px 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: linear-gradient(90deg, #eff6ff 0%, #f7fbff 65%, #fbfdff 100%);
+  border: 1px solid #d4e4ff; border-radius: 6px; font-size: 12px; color: #344054;
+}
+.banner-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: #12b76a; box-shadow: 0 0 0 3px rgba(18, 183, 106, .13); flex: none; }
+.banner-left strong { font-weight: 600; color: #1d4ed8; }
+.banner-left .banner-num { color: #0b63e5; font-weight: 600; font-variant-numeric: tabular-nums; }
+.banner-sep { width: 1px; height: 11px; background: #cbd9ee; display: inline-block; }
+.banner-skip { color: #667085; }
+.banner-link { background: none; border: 0; color: var(--primary); font-size: 12px; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; flex: none; }
+.banner-link:hover { color: var(--primary-hover); text-decoration: underline; }
+
+/* ---------------- Card / tabs / KPI ---------------- */
+.page-card { background: var(--card); border-radius: 6px; box-shadow: var(--shadow); min-height: 520px; display: flex; flex-direction: column; }
+.tabs { height: 48px; flex: none; display: flex; align-items: stretch; gap: 32px; padding: 0 22px; border-bottom: 1px solid var(--line-soft); overflow-x: auto; }
+.tabs::-webkit-scrollbar { height: 0; }
+.tab { position: relative; height: 48px; line-height: 48px; padding: 0 2px; border: 0; background: transparent; color: #475467; font-size: 14px; white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: 6px; }
+.tab:hover { color: var(--primary); }
+.tab.active { color: var(--primary); font-weight: 600; }
+.tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--primary); border-radius: 2px 2px 0 0; }
+.tab-badge { font-size: 11px; line-height: 18px; min-width: 20px; padding: 0 6px; text-align: center; background: #f2f4f7; color: #667085; border-radius: 9px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.tab.active .tab-badge { background: var(--primary-weak); color: var(--primary); }
+.tab-panel { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+.kpi-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; padding: 12px 22px 0; flex: none; }
+.kpi-row.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kpi { padding: 1px 20px; border-left: 1px solid var(--line-soft); min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.kpi:first-child { border-left: 0; padding-left: 0; }
+.kpi-label { font-size: 11.5px; color: #7a8597; line-height: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi-value { font-size: 19px; line-height: 26px; font-weight: 600; color: #1d2939; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi-value .unit { font-size: 11px; font-weight: 400; color: #8a94a6; margin-left: 3px; }
+.kpi.accent .kpi-value { color: var(--green-dark); }
+.kpi.blue .kpi-value { color: #0b63e5; }
+
+/* ---------------- Filters / toolbar ---------------- */
+.filter-area { padding: 10px 22px 8px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px 13px; flex: none; }
+.field { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #475467; white-space: nowrap; }
+.field > .field-label { color: #475467; }
+.inp {
+  height: 30px; border: 1px solid #d5dbe5; border-radius: 4px; padding: 0 8px; background: #fff;
+  font-size: 12.5px; color: #1f2937; outline: none; transition: border-color .12s ease, box-shadow .12s ease;
+}
+.inp::placeholder { color: #a4adba; }
+.inp:hover { border-color: #b9c6d8; }
+.inp:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(22, 119, 255, .12); }
+select.inp { padding-right: 22px; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23667085' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; cursor: pointer; }
+.inp-date { width: 128px; padding: 0 5px; font-size: 12px; color: #344054; }
+.inp-date.date-text, .w-date.date-text { padding: 0 9px; width: 112px; }
+.date-box { display: flex; align-items: center; gap: 5px; color: #98a2b3; }
+.date-box .tilde { font-size: 12px; color: #98a2b3; }
+.w-dept { width: 176px; }
+.w-creator { width: 140px; }
+.w-status { width: 104px; }
+.w-source { width: 132px; }
+.w-date { width: 132px; }
+.w-batch { width: 132px; }
+.w-keyword { width: 240px; }
+.w-astatus { width: 112px; }
+.filter-actions { display: flex; align-items: center; gap: 8px; }
+.filter-actions .btn { height: 30px; padding: 0 15px; font-size: 12.5px; }
+.toolbar { padding: 0 22px 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; }
+.toolbar-hint { font-size: 11.5px; color: #98a2b3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------------- Tables ---------------- */
+.table-wrap { padding: 0 22px; overflow-x: auto; flex: none; }
+.data-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.data-table thead th { height: 42px; padding: 0 7px; background: #f5f7fa; color: #344054; font-size: 12.5px; font-weight: 500; text-align: left; white-space: nowrap; border-bottom: 1px solid #e9edf3; overflow: hidden; text-overflow: ellipsis; }
+.data-table thead th:first-child { padding-left: 13px; border-radius: 3px 0 0 3px; }
+.data-table thead th:last-child { padding-right: 10px; border-radius: 0 3px 3px 0; }
+.data-table tbody td { height: 46px; padding: 0 7px; border-bottom: 1px solid #f1f3f6; color: #1f2937; font-size: 13px; vertical-align: middle; overflow: hidden; }
+.data-table tbody td:first-child { padding-left: 13px; }
+.data-table tbody tr:hover { background: #fafcff; }
+.data-table .num { text-align: right; }
+.data-table .center { text-align: center; }
+.accounts-table { min-width: 1320px; }
+.accounts-table td.num { font-size: 13px; color: #1d2939; }
+.th-sort { background: none; border: 0; padding: 0; color: inherit; font: inherit; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; max-width: 100%; }
+.th-sort:hover { color: var(--primary); }
+th.num .th-sort { justify-content: flex-end; width: 100%; }
+.sort-ind { font-size: 10px; line-height: 12px; color: #a7b1c0; letter-spacing: -1px; transform: translateY(-.5px); }
+.th-sort.active { color: var(--primary); }
+.th-sort.active .sort-ind { color: var(--primary); }
+.dept-link { background: none; border: 0; padding: 0; color: #1b70f0; font-size: 13px; text-align: left; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.dept-link:hover { color: var(--primary-hover); text-decoration: underline; }
+.creator-chip { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; font-size: 12px; color: #1f2937; }
+.mini-avatar { display: inline-flex; align-items: center; justify-content: center; width: 23px; height: 23px; border-radius: 50%; background: #2f80ed; color: #fff; font-size: 12px; font-weight: 600; flex: none; line-height: 1; box-sizing: border-box; }
+.mini-avatar.has-img { overflow: hidden; background: #e8f0fe; }
+.mini-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.creator-text { overflow: hidden; text-overflow: ellipsis; }
+.auto-val { display: inline-flex; flex-direction: column; align-items: flex-end; line-height: 1.25; gap: 1px; }
+.auto-val strong { font-weight: 600; color: #067647; font-size: 12.5px; }
+.auto-val .auto-tag { font-size: 10px; color: #0e9f6e; background: #ecfdf3; border: 1px solid #c7f0d8; border-radius: 3px; padding: 0 3px; line-height: 13px; }
+.muted-dash { color: #b0b8c4; }
+.op-link { background: none; border: 0; padding: 0; color: #1b70f0; font-size: 12.5px; white-space: nowrap; }
+.op-link + .op-link { margin-left: 9px; }
+.op-link:hover { color: var(--primary-hover); text-decoration: underline; }
+.switch { width: 34px; height: 18px; border-radius: 9px; border: 0; padding: 0; background: #c4ccd8; position: relative; vertical-align: middle; transition: background .15s ease; flex: none; }
+.switch .knob { position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(16, 24, 40, .24); transition: left .15s ease; }
+.switch.on { background: #2f80ed; }
+.switch.on .knob { left: 18px; }
+.switch:hover { filter: brightness(.97); }
+
+/* auto orders table */
+.auto-table { min-width: 1104px; }
+.auto-table thead th { padding-left: 8px; padding-right: 8px; }
+.auto-table tbody td { height: 57px; padding: 5px 8px; font-size: 12.5px; line-height: 1.38; }
+.cell-main { font-size: 12.5px; color: #1f2937; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.cell-main.strong { font-weight: 600; color: #1d2939; }
+.cell-main.amount { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
+.cell-sub { font-size: 11px; color: #7c8798; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.cell-sub.num { text-align: right; }
+.cell-sub.mono { font-size: 10.5px; letter-spacing: .1px; }
+.auto-table .num-strong { font-weight: 600; color: #1d2939; font-variant-numeric: tabular-nums; }
+.auto-table .rem { color: #7a8597; }
+.status-pill { display: inline-flex; align-items: center; gap: 4px; height: 19px; padding: 0 7px 0 6px; border-radius: 10px; font-size: 10.5px; font-weight: 500; line-height: 1; white-space: nowrap; color: var(--green-dark); background: var(--green-soft); border: 1px solid var(--green-line); }
+.status-pill::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #12b76a; flex: none; }
+.status-pill.skip { color: #475467; background: #f2f4f7; border-color: #e4e7ec; }
+.status-pill.skip::before { background: #98a2b3; }
+.status-pill.fail { color: #b42318; background: #fef3f2; border-color: #fecdca; }
+.status-pill.fail::before { background: #f04438; }
+.status-pill.running { color: #175cd3; background: #eff8ff; border-color: #b2ddff; }
+.status-pill.running::before { background: #2e90fa; }
+
+/* batches */
+.batch-note { margin: 12px 22px 0; padding: 9px 12px; background: #f8fafc; border: 1px solid #e9eef6; border-radius: 5px; color: #475467; font-size: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.batch-note .dot-ok { width: 6px; height: 6px; border-radius: 50%; background: #12b76a; display: inline-block; }
+.batch-note b { color: #1d2939; font-weight: 600; }
+.batch-note .sep { width: 1px; height: 11px; background: #dfe5ee; display: inline-block; }
+.batches-table { min-width: 1080px; }
+.batches-table tbody td { font-size: 12.5px; }
+.batches-table td.mono { font-size: 12px; }
+.batch-time { white-space: nowrap; }
+.status-text { display: inline-flex; align-items: center; gap: 4px; color: var(--green-dark); font-size: 12px; font-weight: 500; }
+.status-text::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #12b76a; }
+.zero { color: #a4adba; }
+.hits-count { font-weight: 600; color: #1d2939; }
+.toolbar-right { display: flex; align-items: center; gap: 12px; }
+
+/* pager */
+.pager { flex: none; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; padding: 11px 22px 10px; font-size: 12px; color: #475467; }
+.pager-total { color: #667085; margin-right: 6px; }
+.pager-note { color: #98a2b3; font-size: 11px; margin-right: 4px; }
+.pager button { min-width: 28px; height: 28px; border-radius: 4px; border: 1px solid transparent; background: transparent; color: #475467; font-size: 12px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.pager button:hover:not(:disabled):not(.active):not(.ellipsis) { background: #f3f6fa; color: var(--primary); }
+.pager button.active { background: var(--primary); color: #fff; font-weight: 600; border-color: var(--primary); box-shadow: 0 1px 2px rgba(22,119,255,.22); }
+.pager button:disabled { opacity: .32; }
+.pager button.ellipsis { pointer-events: none; color: #98a2b3; min-width: 20px; padding: 0 2px; }
+.pager button.nav-arrow .icon { width: 13px; height: 13px; }
+.pager-size { height: 28px; margin-left: 4px; border-color: #d5dbe5; font-size: 12px; padding-left: 8px; padding-right: 24px; background-position: right 7px center; color: #475467; }
+.empty-cell { padding: 36px 10px !important; text-align: center; height: auto !important; }
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #98a2b3; font-size: 12.5px; padding: 26px 10px; }
+.empty-state .empty-ico { width: 42px; height: 42px; border-radius: 50%; background: #f4f6fa; display: flex; align-items: center; justify-content: center; color: #a4adba; margin-bottom: 2px; }
+.empty-state b { color: #667085; font-weight: 500; font-size: 13px; }
+.data-foot { display: flex; justify-content: flex-end; align-items: center; gap: 10px; padding: 11px 22px 10px; color: #667085; font-size: 12px; }
+.data-foot .foot-note { font-size: 11px; color: #98a2b3; }
+
+/* ---------------- Overlay / modal ---------------- */
+.overlay { position: fixed; inset: 0; z-index: 140; background: rgba(15, 23, 42, .42); display: flex; align-items: center; justify-content: center; padding: 24px; animation: fadeIn .14s ease; }
+.modal { width: 540px; max-width: 100%; max-height: 88vh; display: flex; flex-direction: column; background: #fff; border-radius: 8px; box-shadow: 0 20px 60px rgba(15, 23, 42, .28); overflow: hidden; animation: modalIn .16s ease; }
+.modal.modal-xwide { width: 800px; }
+.modal-head { padding: 18px 22px 14px; border-bottom: 1px solid var(--line-soft); display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex: none; }
+.modal-title { font-size: 16px; font-weight: 600; color: #1d2939; line-height: 24px; }
+.modal-sub { color: #7a8597; font-size: 12px; margin-top: 4px; line-height: 1.55; }
+.modal-body { padding: 16px 22px 10px; overflow-y: auto; flex: 1; min-height: 0; }
+.modal-foot { padding: 12px 22px 16px; display: flex; align-items: center; justify-content: flex-end; gap: 9px; border-top: 1px solid #f1f3f6; flex: none; background: #fff; }
+.modal-foot .btn-brand { height: 34px; padding: 0 22px; }
+.modal-foot .btn { height: 34px; padding: 0 18px; }
+.modal-close { margin-top: -3px; margin-right: -5px; }
+
+/* forms */
+.form-group { margin-bottom: 14px; }
+.form-label { display: block; color: #344054; font-size: 12.5px; line-height: 19px; margin-bottom: 5px; font-weight: 500; }
+.form-label .req { color: #f04438; margin-left: 1px; }
+.form-control { width: 100%; height: 34px; padding: 0 10px; border: 1px solid #d5dbe5; border-radius: 4px; background: #fff; font-size: 13px; color: #1f2937; outline: none; transition: border-color .12s ease, box-shadow .12s ease; }
+.form-control::placeholder { color: #a7b0be; }
+.form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(22, 119, 255, .12); }
+.form-control:disabled, .form-control[readonly] { background: #f7f9fb; color: #667085; }
+.form-hint { font-size: 11.5px; color: #98a2b3; margin-top: 5px; line-height: 1.6; }
+.form-error { min-height: 18px; font-size: 12px; color: var(--red); line-height: 18px; margin: 2px 0 4px; }
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-control.has-suffix { display: flex; align-items: center; padding: 0; overflow: hidden; }
+.form-control.has-suffix input { flex: 1; border: 0; outline: 0; height: 100%; padding: 0 10px; background: transparent; min-width: 0; font-size: 16px; font-weight: 600; color: #1d2939; font-variant-numeric: tabular-nums; }
+.form-control.has-suffix .suffix { padding: 0 12px; height: 100%; display: inline-flex; align-items: center; color: #7a8597; background: #f8fafc; border-left: 1px solid #e5eaf1; font-size: 12px; white-space: nowrap; }
+.form-control.has-suffix:focus-within { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(22, 119, 255, .12); }
+.account-mini { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 13px; background: #f8fafc; border: 1px solid #e9eef5; border-radius: 6px; margin-bottom: 15px; }
+.account-mini .am-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.account-mini .am-name { color: #1d2939; font-weight: 600; font-size: 13.5px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.account-mini .am-nums { display: flex; gap: 18px; flex: none; }
+.am-num { text-align: right; font-size: 11px; color: #7a8597; line-height: 16px; white-space: nowrap; }
+.am-num b { display: block; color: #1d2939; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 20px; }
+.preview-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; margin: 2px 0 12px; background: #f0f7ff; border: 1px dashed #b9d5ff; border-radius: 5px; color: #475467; font-size: 12px; }
+.preview-line b { color: #0b63e5; font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; }
+.preview-line .arrow { color: #8fb4ec; margin: 0 5px; }
+.note-box { display: flex; align-items: flex-start; gap: 7px; padding: 8px 11px; border-radius: 5px; font-size: 12px; line-height: 1.65; color: #475467; background: #f8fafc; border: 1px solid #e7ecf3; }
+.note-box .icon { margin-top: 2px; color: #7a8597; }
+.note-box.blue { background: #f3f8ff; border-color: #d6e6ff; color: #344054; }
+.note-box.blue .icon { color: var(--primary); }
+.note-box.orange { background: var(--orange-soft); border-color: var(--orange-line); color: #7a4b10; }
+.note-box.orange .icon { color: #dc8a0b; }
+.note-box.green { background: #f4fdf8; border-color: #c8efd9; color: #1e5c42; }
+.note-box.green .icon { color: var(--green); }
+
+/* rules modal */
+.formula-box { padding: 16px 18px; background: linear-gradient(135deg, #eff6ff, #f7fbff); border: 1px solid #cfe1ff; border-radius: 8px; margin-bottom: 14px; }
+.formula-main { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 13px; color: #1e3a8a; font-weight: 500; }
+.formula-main .big { font-size: 20px; font-weight: 700; color: #0b4fd8; letter-spacing: .2px; font-variant-numeric: tabular-nums; }
+.formula-sub { margin-top: 7px; font-size: 12px; color: #5b6c86; line-height: 1.7; }
+.rule-section { margin-top: 16px; }
+.rule-section h4 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #1d2939; display: flex; align-items: center; gap: 6px; }
+.rule-section h4 .num-badge { width: 18px; height: 18px; border-radius: 50%; background: var(--primary-weak); color: var(--primary); font-size: 11px; display: inline-flex; align-items: center; justify-content: center; font-weight: 600; }
+.rule-section p { margin: 0 0 7px; color: #475467; font-size: 12.5px; line-height: 1.75; }
+.cond-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px; }
+.cond-item { display: flex; align-items: flex-start; gap: 6px; padding: 7px 9px; background: #fbfcfe; border: 1px solid #edf0f5; border-radius: 5px; font-size: 12px; color: #475467; line-height: 1.55; }
+.cond-item .icon { color: var(--green); width: 14px; height: 14px; margin-top: 1px; stroke-width: 2.2; }
+.cond-item b { color: #1d2939; font-weight: 500; }
+.cond-item code { background: #f2f4f7; border-radius: 3px; padding: 0 4px; font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 11px; color: #344054; }
+.rule-warn { margin-top: 13px; }
+.rule-section ul { margin: 0; padding-left: 18px; color: #475467; font-size: 12.5px; line-height: 1.85; }
+.rule-section li { margin: 1px 0; }
+
+/* notes modal */
+.notes-section { margin-bottom: 17px; }
+.notes-section:last-child { margin-bottom: 4px; }
+.notes-section h3 { margin: 0 0 7px; font-size: 13.5px; font-weight: 600; color: #1d2939; display: flex; align-items: center; gap: 7px; }
+.notes-section h3 .ns-tag { font-size: 10px; font-weight: 500; padding: 1px 6px; border-radius: 3px; background: #f2f4f7; color: #667085; letter-spacing: .2px; }
+.notes-section h3 .ns-tag.new { background: #ecfdf3; color: #067647; }
+.notes-section p { margin: 0 0 6px; color: #475467; font-size: 12.5px; line-height: 1.78; }
+.notes-section ul { margin: 0; padding-left: 18px; color: #475467; font-size: 12.5px; line-height: 1.85; }
+.notes-section li { margin: 2px 0; }
+.notes-section b { color: #1d2939; font-weight: 600; }
+.notes-section .inline-code { font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 11.5px; background: #f2f4f7; border-radius: 3px; padding: 1px 4px; color: #344054; }
+
+/* ---------------- Drawer / details ---------------- */
+.drawer-overlay { position: fixed; inset: 0; z-index: 130; background: rgba(15, 23, 42, .38); display: flex; justify-content: flex-end; animation: fadeIn .14s ease; }
+.drawer { width: min(880px, 94vw); height: 100%; background: #fff; box-shadow: -8px 0 32px rgba(15, 23, 42, .18); display: flex; flex-direction: column; animation: slideIn .18s ease; }
+.drawer-head { flex: none; padding: 16px 22px 14px 24px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line-soft); }
+.drawer-title { font-size: 17px; line-height: 25px; font-weight: 600; color: #1d2939; }
+.drawer-sub { font-size: 12px; color: #7a8597; margin-top: 4px; line-height: 1.55; }
+.drawer-close { margin-top: -2px; margin-right: -5px; }
+.drawer-body { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 24px 24px; background: #fbfcfe; }
+.drawer-foot { flex: none; padding: 12px 24px; border-top: 1px solid var(--line-soft); display: flex; align-items: center; justify-content: flex-end; gap: 9px; background: #fff; }
+.drawer-foot .btn { height: 33px; padding: 0 18px; }
+.drawer-foot .btn-brand { height: 33px; padding: 0 18px; }
+.detail-panel { background: #fff; border: 1px solid #e9eef5; border-radius: 7px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(16,24,40,.025); }
+.detail-panel:last-child { margin-bottom: 0; }
+.result-banner { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 14px 17px; background: linear-gradient(100deg, #effcf5, #f8fefb); border: 1px solid #b9ebcf; border-radius: 8px; margin-bottom: 13px; }
+.result-banner.skip { background: linear-gradient(100deg, #f8fafc, #fcfdfe); border-color: #e0e6ee; }
+.rb-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rb-label { font-size: 12px; color: #3f7a62; }
+.rb-big { font-size: 27px; font-weight: 700; color: var(--green-dark); line-height: 35px; letter-spacing: .1px; font-variant-numeric: tabular-nums; }
+.rb-big .unit { font-size: 13px; font-weight: 500; color: #4b8a70; margin-left: 3px; }
+.rb-note { font-size: 11.5px; color: #6b8f80; margin-top: 1px; }
+.rb-right { text-align: right; flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.rb-right .rb-dept { font-size: 13px; font-weight: 600; color: #1d2939; white-space: nowrap; }
+.rb-right .rb-order { font-size: 11px; color: #7a8597; font-family: "SFMono-Regular", Menlo, Consolas, monospace; }
+.section-title { margin: 0 0 9px; font-size: 13.5px; font-weight: 600; color: #1d2939; line-height: 20px; display: flex; align-items: center; gap: 7px; }
+.section-title::before { content: ""; width: 3px; height: 12px; border-radius: 2px; background: var(--primary); flex: none; }
+.section-title .st-note { font-size: 11.5px; color: #98a2b3; font-weight: 400; margin-left: auto; }
+.calc-box { background: #f7faff; border: 1px solid #dbe8fd; border-radius: 7px; padding: 11px 13px; margin-bottom: 12px; }
+.calc-line { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 7px; font-size: 12.5px; color: #344054; line-height: 1.6; }
+.calc-chip { padding: 2px 7px; background: #fff; border: 1px solid #d7e4f8; border-radius: 4px; color: #1d3b72; font-weight: 500; font-variant-numeric: tabular-nums; }
+.calc-op { color: #7c97c2; }
+.calc-result { color: #0b5bd3; font-weight: 600; }
+.calc-sub { margin-top: 5px; font-size: 11.5px; color: #6b7f9d; line-height: 1.6; }
+.info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: #edf1f6; border: 1px solid #e9eef5; border-radius: 6px; overflow: hidden; }
+.info-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.info-item { display: flex; align-items: flex-start; gap: 9px; padding: 9px 11px; background: #fff; min-width: 0; font-size: 12px; line-height: 1.55; }
+.info-label { flex: none; width: 94px; color: #7a8597; }
+.info-value { flex: 1; min-width: 0; color: #1d2939; word-break: break-word; }
+.info-value.mono { font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 11.5px; color: #344054; }
+.info-item.span-2 { grid-column: span 2; }
+.info-item.span-3 { grid-column: span 3; }
+.info-grid.cols-3 .info-label { width: 80px; }
+.checks-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.check-card { display: flex; align-items: flex-start; gap: 7px; padding: 8px 9px; background: #fbfefc; border: 1px solid #e2f1e7; border-radius: 6px; min-width: 0; }
+.check-icon { width: 16px; height: 16px; border-radius: 50%; background: #d9f5e5; color: #0b8c63; display: inline-flex; align-items: center; justify-content: center; flex: none; margin-top: 1px; }
+.check-icon .icon { width: 11px; height: 11px; stroke-width: 2.5; }
+.check-body { min-width: 0; flex: 1; }
+.check-name { font-size: 11px; color: #7a8597; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.check-value { font-size: 12px; font-weight: 500; color: #1d2939; line-height: 18px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.check-sub { font-size: 10.5px; color: #7da792; margin-top: 1px; line-height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* metrics */
+.metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 13px; }
+.metric-grid.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.metric-grid.cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.metric-card { padding: 10px 12px; border: 1px solid #e7ecf3; border-radius: 6px; background: #fff; min-width: 0; }
+.metric-label { font-size: 11.5px; color: #7a8597; line-height: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.metric-value { margin-top: 3px; font-size: 19px; line-height: 26px; font-weight: 600; color: #1d2939; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.metric-value .unit { font-size: 11px; font-weight: 400; color: #8a94a6; margin-left: 2px; }
+.metric-value.green { color: var(--green-dark); }
+.metric-value.blue { color: #0b63e5; }
+.metric-value.orange { color: var(--orange); }
+.metric-value.zero { color: #98a2b3; }
+
+/* empty */
+.empty-state .empty-ico .icon { width: 20px; height: 20px; }
+
+/* ledger */
+.ledger-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 0 10px; }
+.chip-group { display: flex; align-items: center; gap: 6px; }
+.chip { height: 28px; padding: 0 11px; border-radius: 14px; border: 1px solid #dde3ec; background: #fff; color: #475467; font-size: 12px; display: inline-flex; align-items: center; gap: 4px; }
+.chip:hover { border-color: #a9c8ff; color: var(--primary); }
+.chip.active { color: var(--primary); border-color: #a8c7ff; background: #eff6ff; font-weight: 500; }
+.chip .chip-count { font-size: 10.5px; color: inherit; opacity: .72; font-variant-numeric: tabular-nums; }
+.ledger-count { font-size: 11.5px; color: #98a2b3; }
+.ledger-table-wrap { background: #fff; border: 1px solid #e9eef5; border-radius: 7px; overflow-x: auto; }
+.ledger-table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 760px; }
+.ledger-table th { height: 38px; padding: 0 10px; text-align: left; background: #f7f9fc; color: #667085; font-size: 11.5px; font-weight: 500; white-space: nowrap; border-bottom: 1px solid #edf0f5; }
+.ledger-table th:first-child, .ledger-table td:first-child { padding-left: 14px; }
+.ledger-table td { padding: 10px 10px; border-bottom: 1px solid #f1f3f6; vertical-align: middle; font-size: 12px; line-height: 1.55; }
+.ledger-table tr:last-child td { border-bottom: 0; }
+.ledger-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.ledger-table td.time { color: #667085; font-size: 11.5px; white-space: nowrap; }
+.ledger-time { display: block; font-variant-numeric: tabular-nums; }
+.ledger-time-sub { display: block; font-size: 10.5px; color: #9aa5b4; margin-top: 1px; }
+.tag-ledger { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 3px; font-size: 10.5px; font-weight: 500; white-space: nowrap; line-height: 1; }
+.tag-ledger.auto { background: #ecfdf3; color: #067647; border: 1px solid #b8eed0; }
+.tag-ledger.manual { background: #eff6ff; color: #1d5dc4; border: 1px solid #c7ddfd; }
+.tag-ledger.consume { background: #fff7ed; color: #a8520b; border: 1px solid #fad8b3; }
+.tag-ledger.base { background: #f8fafc; color: #667085; border: 1px solid #e4e7ec; }
+.ledger-title { color: #1f2937; font-weight: 500; }
+.ledger-title, .ledger-remark { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ledger-title.consume { font-weight: 400; color: #344054; }
+.source-tags { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; row-gap: 2px; }
+.source-tags .tag-ledger { height: 18px; padding: 0 4px; font-size: 10px; font-weight: 500; }
+.skip-note { display: block; margin-top: 3px; font-size: 10.5px; line-height: 15px; color: #b54708; white-space: nowrap; }
+.ledger-remark { font-size: 10.5px; color: #98a2b3; margin-top: 1px; }
+.delta-pos { color: #067647; font-weight: 600; }
+.delta-neg { color: #475467; font-weight: 500; }
+.balance-after { color: #1d2939; font-weight: 500; }
+.ref-text { color: #7a8597; font-size: 11px; }
+.ref-link { font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 11px; }
+.ledger-note { margin-top: 10px; font-size: 11.5px; color: #98a2b3; line-height: 1.65; }
+
+/* batch detail */
+.batch-id-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; color: #667085; font-size: 12px; }
+.batch-id-line .batch-chip { background: #eff6ff; color: #1d5dc4; border: 1px solid #cfe1ff; border-radius: 4px; padding: 2px 7px; font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 11.5px; }
+.hit-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.hit-table th { height: 36px; padding: 0 8px; background: #f7f9fc; color: #667085; font-size: 11.5px; font-weight: 500; text-align: left; white-space: nowrap; border-bottom: 1px solid #edf0f5; }
+.hit-table th:first-child, .hit-table td:first-child { padding-left: 11px; }
+.hit-table th:last-child, .hit-table td:last-child { padding-right: 11px; }
+.hit-table td { padding: 9px 8px; border-bottom: 1px solid #f1f3f6; font-size: 12px; vertical-align: middle; }
+.hit-table tr:last-child td { border-bottom: 0; }
+.hit-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.hit-project { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 0; color: #1b70f0; font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hit-project:hover { text-decoration: underline; }
+.hit-order { display: block; font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 10.5px; color: #8a94a6; margin-top: 2px; }
+.hit-result { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.hit-result small { font-size: 10.5px; color: #98a2b3; white-space: nowrap; }
+.batch-caption { margin-top: 10px; color: #8a94a6; font-size: 11.5px; line-height: 1.7; display: flex; gap: 5px; align-items: flex-start; }
+.batch-caption .icon { margin-top: 2px; color: #98a2b3; }
+
+/* toast / watermark */
+.toast { position: fixed; left: 50%; top: 18px; transform: translate(-50%, -8px); z-index: 220; background: rgba(17, 24, 39, .9); color: #fff; padding: 9px 16px; border-radius: 5px; font-size: 12.5px; line-height: 1.5; box-shadow: 0 8px 24px rgba(0,0,0,.2); opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; max-width: 80vw; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.watermark { position: fixed; left: 220px; top: 85px; right: 0; bottom: 0; pointer-events: none; z-index: 8; overflow: hidden; opacity: .055; }
+.watermark svg { width: 100%; height: 100%; display: block; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modalIn { from { opacity: 0; transform: translateY(5px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes slideIn { from { transform: translateX(24px); opacity: .55; } to { transform: translateX(0); opacity: 1; } }
+
+/* responsive */
+@media (max-width: 1560px) {
+  .hide-md { display: none !important; }
+  .topnav { gap: 18px; }
+}
+@media (max-width: 1400px) {
+  .page-desc { display: none; }
+  .appnav { gap: 18px; }
+  .banner-left .banner-extra { display: none; }
+  .filter-area { gap: 8px 10px; }
+  .field { font-size: 11.5px; }
+  .w-dept { width: 160px; }
+  .w-keyword { width: 200px; }
+}
+@media (max-width: 1180px) {
+  .sidebar { width: 196px; }
+  .logo-area { width: 188px; }
+  .geo-title { font-size: 16px; }
+  .watermark { left: 196px; }
+  .topbar-right { gap: 10px; }
+  .appnav { gap: 15px; font-size: 12px; }
+  .kpi { padding-left: 14px; padding-right: 14px; }
+  .kpi-value { font-size: 17px; }
+}
+@media (max-width: 1000px) {
+  .sidebar { display: none; }
+  .watermark { left: 0; }
+  .topnav { gap: 14px; }
+  .metric-grid.cols-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .checks-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .drawer { width: 100vw; }
+}
+@media (max-width: 760px) {
+  .topnav, .topbar-right .top-icon, .community { display: none; }
+  .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 0; }
+  .kpi:nth-child(odd) { border-left: 0; padding-left: 0; }
+  .content { padding-left: 10px; padding-right: 10px; }
+  .page-card .tabs { gap: 20px; padding-left: 14px; padding-right: 14px; }
+  .filter-area, .toolbar, .table-wrap, .pager, .data-foot { padding-left: 14px; padding-right: 14px; }
+  .metric-grid.cols-5, .metric-grid.cols-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .info-grid, .info-grid.cols-3 { grid-template-columns: 1fr; }
+  .info-item.span-2, .info-item.span-3 { grid-column: auto; }
+  .cond-grid { grid-template-columns: 1fr; }
+  .auto-banner { align-items: flex-start; flex-direction: column; gap: 5px; }
+  .drawer-body { padding: 14px; }
+  .drawer-head { padding: 14px 16px; }
+  .form-row-2 { grid-template-columns: 1fr; gap: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+/* ================= v2.0 季度机制补充样式 ================= */
+.toast { top: auto; bottom: 26px; transform: translate(-50%, 8px); }
+.toast.show { transform: translate(-50%, 0); }
+
+.accounts-table { min-width: 1280px; }
+.orders-table { min-width: 1260px; }
+
+.svc-state { display: block; margin-top: 3px; font-size: 10px; line-height: 14px; color: #98a2b3; white-space: nowrap; }
+.svc-state.run { color: #067647; }
+.svc-state.pause { color: #b54708; }
+.svc-state.off { color: #98a2b3; }
+.status-cell { display: flex; flex-direction: column; align-items: flex-start; }
+
+.tag-ledger.pending { background: #f4f3ff; color: #5925dc; border: 1px solid #d9d6fe; }
+.tag-ledger.activate { background: #ecfdf3; color: #067647; border: 1px solid #b8eed0; }
+.tag-ledger.clear { background: #f2f4f7; color: #475467; border: 1px solid #e4e7ec; }
+.tag-ledger.deem { background: #fffaeb; color: #b54708; border: 1px solid #fedf89; }
+.status-pill.pending { color: #5925dc; background: #f4f3ff; border-color: #d9d6fe; }
+.status-pill.wait { color: #b54708; background: #fffaeb; border-color: #fedf89; }
+
+.cell-pending { display: inline-flex; flex-direction: column; align-items: flex-end; line-height: 1.25; gap: 1px; }
+.cell-pending .p-main { font-weight: 600; color: #5925dc; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.cell-pending .p-main.zero { color: #b0b8c4; font-weight: 500; }
+.cell-pending .p-sub { font-size: 10px; color: #b54708; white-space: nowrap; }
+.cell-pending .p-sub.credit { color: #0e9f6e; }
+.cell-sub.tiny { font-size: 10.5px; }
+.cleared-val { color: #b54708; font-weight: 500; }
+.cleared-val.zero { color: #b0b8c4; font-weight: 400; }
+.available-val { color: #1d2939; font-weight: 600; font-variant-numeric: tabular-nums; }
+.available-val.zero { color: #98a2b3; font-weight: 500; }
+
+.order-id-btn { background: none; border: 0; padding: 0; color: #1b70f0; font-size: 12.5px; font-weight: 600; text-align: left; white-space: nowrap; }
+.order-id-btn:hover { text-decoration: underline; }
+.order-cell-sub { font-size: 10.5px; color: #8a94a6; margin-top: 2px; white-space: nowrap; display: block; }
+.q-badge { display: inline-flex; align-items: center; height: 19px; padding: 0 5px; border-radius: 3px; background: #f2f4f7; color: #475467; font-size: 10.5px; font-weight: 500; white-space: nowrap; }
+.q-badge.next { background: #f4f3ff; color: #5925dc; border: 1px solid #e4e0fb; }
+.entry-tag { display: block; font-size: 10.5px; color: #8a94a6; margin-top: 3px; white-space: nowrap; }
+.entry-tag.urgent { color: #b54708; }
+
+/* detail banner variants */
+.result-banner.pending { background: linear-gradient(100deg, #f4f3ff, #fbfaff); border-color: #d9d6fe; }
+.result-banner.pending .rb-label, .result-banner.pending .rb-note { color: #6b62a8; }
+.result-banner.pending .rb-big { color: #5427c9; }
+.result-banner.pending .rb-big .unit { color: #8677bd; }
+.result-banner.wait { background: linear-gradient(100deg, #fffaeb, #fffdf8); border-color: #fedf89; }
+.result-banner.wait .rb-label, .result-banner.wait .rb-note { color: #94703a; }
+.result-banner.wait .rb-big { color: #b54708; }
+.result-banner.wait .rb-big .unit { color: #b88945; }
+
+/* ledger 8 columns */
+.ledger-table.v2 { min-width: 820px; }
+.ledger-table .zero-pending { color: #c0c7d2; }
+.ledger-table .neg { color: #b54708 !important; font-weight: 500; }
+.ledger-table .pos { color: #067647 !important; font-weight: 600; }
+.ledger-table .pend-pos { color: #5925dc; font-weight: 600; }
+.ledger-table .pend-neg { color: #5925dc; }
+
+/* order detail timeline */
+.flow-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0; }
+.flow-item { display: flex; gap: 9px; align-items: flex-start; position: relative; padding-bottom: 10px; }
+.flow-item:last-child { padding-bottom: 0; }
+.flow-dot { width: 8px; height: 8px; border-radius: 50%; background: #c4ccd8; margin-top: 5px; flex: none; position: relative; z-index: 1; }
+.flow-item.done .flow-dot { background: #12b76a; box-shadow: 0 0 0 3px rgba(18,183,106,.12); }
+.flow-item.current .flow-dot { background: #1677ff; box-shadow: 0 0 0 3px rgba(22,119,255,.12); }
+.flow-item.wait .flow-dot { background: #f79009; box-shadow: 0 0 0 3px rgba(247,144,9,.12); }
+.flow-item::before { content: ""; position: absolute; left: 3.5px; top: 12px; bottom: 0; width: 1px; background: #e6ebf2; }
+.flow-item:last-child::before { display: none; }
+.flow-text { font-size: 12px; color: #475467; line-height: 1.6; }
+.flow-text b { color: #1d2939; font-weight: 500; }
+.flow-time { color: #98a2b3; font-size: 11px; margin-left: 5px; }
+.form-control.textarea { height: auto; padding-top: 8px; padding-bottom: 8px; resize: vertical; line-height: 1.55; }
+.radio-row { display: flex; gap: 10px; }
+.radio-card { flex: 1; display: flex; align-items: flex-start; gap: 6px; padding: 8px 10px; border: 1px solid #e4e7ec; border-radius: 5px; font-size: 12px; color: #475467; cursor: pointer; line-height: 1.55; }
+.radio-card input { margin-top: 2px; }
+.radio-card:has(input:checked) { border-color: #9bc2ff; background: #f5f9ff; color: #1d3b72; }
+.notes-section .tag-new { font-size: 10px; font-weight: 500; padding: 1px 6px; border-radius: 3px; background: #ecfdf3; color: #067647; }
+.notes-section .tag-warn { font-size: 10px; font-weight: 500; padding: 1px 6px; border-radius: 3px; background: #fffaeb; color: #b54708; }
+.rule-section h4 .num-badge.red { background: #fef3f2; color: #b42318; }
+.modal.modal-rule { width: 780px; }
+.modal.modal-notes { width: 860px; }
+
+
+/* ======================= 标题口径问号（悬停/聚焦提示） ======================= */
+.title-help { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; color: #7b8797; cursor: help; outline: none; transition: color .15s ease, background .15s ease; }
+.title-help:hover, .title-help:focus-visible { color: var(--primary); background: var(--primary-weak); }
+.title-help:focus-visible { box-shadow: 0 0 0 2px rgba(22, 119, 255, .22); }
+.title-help .icon { width: 17px; height: 17px; }
+.title-tip { position: absolute; left: -8px; top: calc(100% + 9px); z-index: 30; width: max-content; max-width: min(520px, calc(100vw - 260px)); padding: 9px 13px; border-radius: 8px; background: #1d2939; color: #fff; font-size: 12px; font-weight: 400; line-height: 1.65; letter-spacing: .1px; white-space: normal; box-shadow: 0 8px 22px rgba(16, 24, 40, .2); opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-3px); transition: opacity .16s ease, transform .16s ease, visibility .16s; }
+.title-tip::before { content: ""; position: absolute; left: 14px; top: -5px; width: 9px; height: 9px; background: #1d2939; transform: rotate(45deg); border-radius: 1px; }
+.title-help:hover .title-tip, .title-help:focus-visible .title-tip { opacity: 1; visibility: visible; transform: translateY(0); }
+
+/* GEO-derived field badge (order detail) */
+.geo-chip { display: inline-flex; align-items: center; height: 16px; padding: 0 4px; border-radius: 3px; font-size: 9.5px; line-height: 1; font-weight: 600; letter-spacing: .2px; color: #1d5dc4; background: #eef5ff; border: 1px solid #c7ddfd; vertical-align: middle; margin-left: 1px; }
+
+</style>
+</head>
+<body>
+<svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-apps" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 1 1 5.8 1c0 2-2.9 2-2.9 4"/><circle cx="12" cy="17.2" r=".8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-headset" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19v1a2 2 0 0 1-2 2h-4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.2"/></symbol>
+  <symbol id="i-robot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M9.5 4h5M8 2v0"/><circle cx="8.5" cy="13" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="13" r="1" fill="currentColor" stroke="none"/><path d="M9 17h6"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></symbol>
+  <symbol id="i-question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 1 1 5.8 1c0 2-2.9 2-2.9 4"/><circle cx="12" cy="17.2" r=".8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M3 12h18"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.6" r=".8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.6" r=".8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z"/><path d="M9 7h6M9 11h6M9 15h4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h13v4"/><path d="M4 7v10a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14" r="1.2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8L3 5z"/></symbol>
+</svg>
+
+<!-- ======================= H-work 顶部壳 ======================= -->
+<header class="topbar">
+  <div class="logo-area">
+    <span class="logo-mark">H</span><span class="logo-text">H-work</span>
+  </div>
+  <nav class="topnav" aria-label="H-work 顶部导航">
+    <span class="topnav-item"><svg class="icon sm"><use href="#i-dashboard"/></svg>工作台</span>
+    <span class="topnav-item">应用<svg class="icon xs"><use href="#i-chevron-down"/></svg></span>
+    <span class="topnav-item">智擎AI</span>
+    <span class="topnav-item">智能办公</span>
+    <span class="topnav-item">项目管理</span>
+    <span class="topnav-item">智家数据</span>
+    <span class="topnav-item hide-md">信息安全</span>
+    <span class="topnav-item hide-md">基础设施</span>
+    <span class="topnav-item hide-md">数据运营</span>
+    <span class="topnav-item hide-md">百宝箱</span>
+    <span class="topnav-item hide-md">流程管理</span>
+  </nav>
+  <div class="topbar-right">
+    <span class="community">社区<span class="new">NEW</span></span>
+    <span class="top-icon hide-md"><svg class="icon sm"><use href="#i-apps"/></svg></span>
+    <span class="top-icon"><svg class="icon sm"><use href="#i-help"/></svg></span>
+    <span class="top-icon hide-md"><svg class="icon sm"><use href="#i-headset"/></svg></span>
+    <span class="top-icon hide-md"><svg class="icon sm"><use href="#i-search"/></svg></span>
+    <span class="top-icon hide-md"><svg class="icon sm"><use href="#i-globe"/></svg></span>
+    <span class="top-icon hide-md"><svg class="icon sm"><use href="#i-settings"/></svg></span>
+    <span class="user hide-md"><span class="avatar">王</span>王祖良</span>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" aria-label="GEO 运营工作台导航">
+    <div class="geo-title"><span class="geo-glyph">GEO</span>运营工作台</div>
+    <nav class="side-nav">
+      <span class="side-item"><svg class="icon"><use href="#i-dashboard"/></svg>GEO运营工作台</span>
+      <span class="side-item"><svg class="icon"><use href="#i-tag"/></svg>品牌品类专题<svg class="icon caret"><use href="#i-chevron-down"/></svg></span>
+      <span class="side-item"><svg class="icon"><use href="#i-robot"/></svg>AI平台监测<svg class="icon caret"><use href="#i-chevron-down"/></svg></span>
+      <span class="side-item"><svg class="icon"><use href="#i-sparkles"/></svg>智能内容创作<svg class="icon caret"><use href="#i-chevron-down"/></svg></span>
+      <span class="side-item"><svg class="icon"><use href="#i-question"/></svg>用户问题挖掘<svg class="icon caret"><use href="#i-chevron-down"/></svg></span>
+      <span class="side-item"><svg class="icon"><use href="#i-scan"/></svg>企业信息检测<svg class="icon caret"><use href="#i-chevron-down"/></svg></span>
+      <span class="side-item"><svg class="icon"><use href="#i-database"/></svg>企业信源管理<svg class="icon caret"><use href="#i-chevron-down"/></svg></span>
+      <span class="side-item"><svg class="icon"><use href="#i-layers"/></svg>数据标签映射<svg class="icon caret"><use href="#i-chevron-down"/></svg></span>
+      <div class="side-item open"><svg class="icon"><use href="#i-settings"/></svg>系统管理<svg class="icon caret"><use href="#i-chevron-down"/></svg></div>
+      <div class="side-sub">
+        <span class="side-sub-item active">监测配额管理</span>
+        <span class="side-sub-item">监测用量看板</span>
+        <span class="side-sub-item">工作台配置</span>
+      </div>
+    </nav>
+    <div class="side-foot"><svg class="icon"><use href="#i-sliders"/></svg>导航模式切换</div>
+  </aside>
+
+  <main class="main">
+    <div class="appnav" aria-label="GEO 模块导航">
+      <span class="appnav-item">GEO运营工作台</span><span class="appnav-sep"></span>
+      <span class="appnav-item">大盘看板</span><span class="appnav-sep"></span>
+      <span class="appnav-item">品类监测报告</span><span class="appnav-sep"></span>
+      <span class="appnav-item">系统监测任务配置</span><span class="appnav-sep"></span>
+      <span class="appnav-item">工单闭环看板</span><span class="appnav-sep"></span>
+      <span class="appnav-item">工单列表</span><span class="appnav-sep"></span>
+      <span class="appnav-item">工单流程</span><span class="appnav-sep"></span>
+      <span class="appnav-item">监测任务</span><span class="appnav-sep"></span>
+      <span class="appnav-item">采集数据</span><span class="appnav-sep"></span>
+      <span class="appnav-item hide-md">GEO文章撰写</span><span class="appnav-sep hide-md"></span>
+      <span class="appnav-item">问题看板</span>
+    </div>
+
+    <div class="content" id="mainContent">
+      <div class="page-head">
+        <div class="page-title-wrap">
+          <h1>监测配额管理</h1>
+          <span class="title-help" tabindex="0" role="img" aria-label="口径提示：按季度清零 · 同季多单累加 · 订单、待生效、消耗、到期全程可追溯">
+            <svg class="icon sm"><use href="#i-help"/></svg>
+            <span class="title-tip" role="tooltip" aria-hidden="true">按季度清零 · 同季多单累加 · 订单、待生效、消耗、到期全程可追溯</span>
+          </span>
+        </div>
+        <div class="head-actions">
+          <button type="button" class="btn-ghost" data-action="open-rules"><svg class="icon sm"><use href="#i-sliders"/></svg>季度规则</button>
+          <button type="button" class="btn-brand" data-action="open-newdept"><svg class="icon sm"><use href="#i-plus"/></svg>新建配额部门</button>
+        </div>
+      </div>
+
+
+      <div class="page-card">
+        <div class="tabs" id="tabs" role="tablist" aria-label="监测配额管理视图">
+          <button type="button" class="tab active" role="tab" id="tab-accounts" aria-selected="true" aria-controls="tabPanel" data-tab="accounts">配额账户<span class="tab-badge" id="badgeAccounts">73</span></button>
+          <button type="button" class="tab" role="tab" id="tab-orders" aria-selected="false" aria-controls="tabPanel" data-tab="orders">充值订单<span class="tab-badge" id="badgeOrders">9</span></button>
+        </div>
+        <div class="tab-panel" id="tabPanel" role="tabpanel" aria-labelledby="tab-accounts"></div>
+      </div>
+    </div>
+
+    <div class="watermark" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="wmPattern" width="360" height="170" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+            <text x="8" y="84" fill="#334155" font-size="14" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">王祖良 22019856</text>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#wmPattern)"/>
+      </svg>
+    </div>
+  </main>
+</div>
+
+<!-- ======================= 季度规则 ======================= -->
+<div class="overlay" id="ruleModal" hidden>
+  <div class="modal modal-rule" role="dialog" aria-modal="true" aria-labelledby="ruleTitle">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="ruleTitle">季度配额规则</div>
+        <div class="modal-sub">同季多单累加 · 季初清零 · 季末未用不结转</div>
+      </div>
+      <button type="button" class="icon-btn modal-close" data-close aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="formula-box">
+        <div class="formula-main"><span>本单充值次数</span><span class="big">⌊ 含税立项金额 ÷ 0.178 元/次 ⌋</span></div>
+        <div class="formula-sub">按每个营销立项单独折算、向下取整，折算零头不结转、不跨单累加。<br>示例：¥6,000.00 ÷ ¥0.178 = 33,707.865… → 充值 <b>33,707 次</b>，零头 0.154 元不结转。</div>
+      </div>
+
+      <div class="rule-section">
+        <h4><span class="num-badge">1</span>季度周期 · 不按月累计</h4>
+        <p><b>服务季度</b>按上游营销计划中心项目「<b>项目周期</b>」所属自然季度判定（2026 Q4 / 2027 Q1…），配额归属该服务季度。<b>季内追加订单</b>：接单后 T+1 日到账，立即<b>累加</b>进入本季可用（不清零已到账的同季额度）；<b>下季预充订单</b>：上季末月下单，供应商接单后 T+1 日到账，先进入「下季待生效」，同一小微多单先累加，季初独立 00:00 切换时合计激活。同一小微可多人下单：申请人只记审计，预算小微归一匹配到同一账户。<b>财务结算</b>仍在次季首月按实际消耗完成，与配额清零是两条线。</p>
+        <p style="margin-top:4px;font-size:11.5px;color:#8a94a6;">预算规则：业务先在费用中台占预算，预算一般<b>次月 10 日后生效</b>，生效后才能到营销计划中心下单并关联预算。以 2027 Q1 为例：2026-11 月末占额 → 12-10 后预算可用 → 12-10 至最晚 12-23 下单 → 12-30 前接单 → 12-31 入待生效 → 01-01 00:00 激活（工作日按法定节假日及平台工作日历计算）。错过最晚下单日将晚到账，当季可用期缩短。</p>
+      </div>
+
+      <div class="rule-section">
+        <h4><span class="num-badge">2</span>季初清零 · 同季多单累加</h4>
+        <div class="cond-grid">
+          <div class="cond-item"><svg class="icon"><use href="#i-refresh"/></svg><div><b>同季到账时</b>：直接累加到当前可用（记「自动充值 / 人工充值」流水），<b>不清零</b>同一小微已有额度。同一小微多人下单、本季多单按单折算后按到账逐笔相加。</div></div>
+          <div class="cond-item"><svg class="icon"><use href="#i-refresh"/></svg><div><b>季初 00:00</b>：清零上一季可用余额（记「到期清零」），不结转；再将各账户本季待生效合计激活为可用（记「季初激活」）。</div></div>
+          <div class="cond-item"><svg class="icon"><use href="#i-alert"/></svg><div><b>无新订单 / 无待生效</b>：下一季可用为 <b>0</b>，任务自动暂停；没有新订单就没有余额。</div></div>
+          <div class="cond-item"><svg class="icon"><use href="#i-receipt"/></svg><div><b>消耗与结算</b>：每个质检通过的问答对（1 个问答 ID = 1 次）实时/逐批计入<b>本季消耗</b>（季度进行中显示截至最新累计）；季末后按实际质检通过量结算；立项金额 ≥ 实际结算，差额不形成配额，未用次数不延用、不退。</div></div>
+        </div>
+      </div>
+
+      <div class="rule-section">
+        <h4><span class="num-badge">3</span>待生效不等于可用 · 在途不计入</h4>
+        <p><b>待生效</b>已计入账户但不可创建任务、不可消耗，只在所属季度 2027-01-01 00:00:00 激活；<b>待到账</b>（供应商已接单、T+1 批次尚未跑）与<b>待接单</b>都还不算待生效。在途单只有预计到账时间不晚于季初 00:00:00，才计入届时可激活额度；迟于该时刻的订单会使账户在新季度初出现 0 余额。</p>
+      </div>
+
+      <div class="rule-section">
+        <h4><span class="num-badge">4</span>准入条件 · 8 条全部满足</h4>
+        <div class="cond-grid">
+          <div class="cond-item"><svg class="icon"><use href="#i-check"/></svg><div>场景等级 = <code>三级</code></div></div>
+          <div class="cond-item"><svg class="icon"><use href="#i-check"/></svg><div>营销场景 = <code>GEOXXXX</code>（以 GEO 开头）</div></div>
+          <div class="cond-item"><svg class="icon"><use href="#i-check"/></svg><div>合同编码 ∈ 合同维护清单</div></div>
+          <div class="cond-item"><svg class="icon"><use href="#i-check"/></svg><div>付款公司 ∈ 合同维护清单公司（与合同编码同一份合同）</div></div>
+          <div class="cond-item"><svg class="icon"><use href="#i-check"/></svg><div>预算小微 ∈ GEO 配额维护部门（名称清洗后唯一匹配）</div></div>
+          <div class="cond-item"><svg class="icon"><use href="#i-check"/></svg><div>预算锁定状态 = <code>已锁定</code></div></div>
+          <div class="cond-item"><svg class="icon"><use href="#i-check"/></svg><div>立项状态 = <code>立项成功</code></div></div>
+          <div class="cond-item"><svg class="icon"><use href="#i-check"/></svg><div>执行状态 = <code>待执行</code></div></div>
+        </div>
+        <p style="margin-top:8px;font-size:11.5px;color:#8a94a6;line-height:1.7;">固定范围：供应商 = <b>数说故事人工智能科技股份有限公司</b>；每晚 02:00 读取大数据 T-1 分区；执行状态按首次命中时点快照判定，后续流程状态变化不重复/不撤销订单；以营销立项编码为幂等键，1 立项 = 1 充值订单。“是否分摊”不纳入准入条件，仅保留源字段展示、不参与判定。</p>
+      </div>
+
+      <div class="rule-section">
+        <h4><span class="num-badge">5</span>审计、幂等与人工例外</h4>
+        <p>入账单、到期清零/激活流水、账户余额与切换批次在同一事务提交；同一账户同季到账按「账户 + 服务季度」串行处理，多单结果与到达顺序无关。人工充值仅作例外调账：<b>同季累加，不清零原可用余额</b>，需填写审批单号或原因。季初切换按季度批次执行，失败可重试，不重复清零或激活。</p>
+      </div>
+
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn-brand" data-close>知道了</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= 新建配额部门 ======================= -->
+<div class="overlay" id="newDeptModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="newDeptTitle">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="newDeptTitle">新建配额部门</div>
+        <div class="modal-sub">为小微 / 部门建立独立配额账户。创建人默认为当前登录人。</div>
+      </div>
+      <button type="button" class="icon-btn modal-close" data-close aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <form id="newDeptForm" novalidate>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="newDeptName">配额部门名称<span class="req">*</span></label>
+          <input class="form-control" id="newDeptName" name="name" type="text" maxlength="30" placeholder="请输入小微 / 部门全称" autocomplete="off">
+          <div class="form-hint">需与营销计划中心「预算小微」口径一致，用于自动充值唯一匹配；2–30 个字符，不可与已有部门重名。</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="newDeptMicro">归属小微<span class="req">*</span></label>
+          <select class="form-control" id="newDeptMicro" name="micro">
+            <option value="数字用户小微">数字用户小微</option>
+            <option value="国内市场小微">国内市场小微</option>
+            <option value="海外市场小微">海外市场小微</option>
+            <option value="产业小微">产业小微</option>
+          </select>
+          <div class="form-hint">沿用「小微」列的信息分组，用于列表展示与组织归属。</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="newDeptInitial">初始可用余额（当前季度）</label>
+          <div class="form-control has-suffix">
+            <input id="newDeptInitial" name="initial" type="number" min="0" step="1" value="0" inputmode="numeric" placeholder="0">
+            <span class="suffix">次</span>
+          </div>
+          <div class="form-hint">选填，默认 0。大于 0 将生成一条「历史余额结转」流水；待生效初始为 0；季末未用余额清零。</div>
+        </div>
+        <div class="form-error" id="newDeptError" role="alert"></div>
+        <div class="note-box blue">
+          <svg class="icon sm"><use href="#i-info"/></svg>
+          <div>新建账户默认状态「开」、初始待生效 0；创建时间 <b id="newDeptAt">2026-12-30 09:20:00</b>，创建人王祖良(22019856)。若当前季度无可用配额，将显示「余额暂停」。</div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close>取消</button>
+        <button type="submit" class="btn-brand">确认新建</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ======================= 人工充值（例外调账） ======================= -->
+<div class="overlay" id="rechargeModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rechargeTitle">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="rechargeTitle">人工充值</div>
+      </div>
+      <button type="button" class="icon-btn modal-close" data-close aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div id="rechargeAccountMini"></div>
+      <form id="rechargeForm" novalidate>
+        <input type="hidden" id="rechargeQuarter" value="">
+        <div class="form-group">
+          <label class="form-label" for="rechargeTimes">充值次数<span class="req">*</span></label>
+          <div class="form-control has-suffix">
+            <input id="rechargeTimes" name="times" type="number" step="1" min="1" placeholder="请输入正整数" inputmode="numeric" autocomplete="off">
+            <span class="suffix">次</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="rechargeRemark">审批单号 / 原因<span class="req">*</span></label>
+          <textarea class="form-control textarea" id="rechargeRemark" name="remark" rows="2" maxlength="100" placeholder="例如：线下审批单 BQ-20261230-01 / 补采原因"></textarea>
+        </div>
+        <div class="preview-line" id="rechargePreview"></div>
+        <div class="form-error" id="rechargeError" role="alert"></div>
+        <div class="note-box orange">
+          <svg class="icon sm"><use href="#i-alert"/></svg>
+          <div>保存后生成一条「人工充值」流水，可用余额立即增加：<b>充值后可用余额 = 当前可用 + 本次次数</b>；同季多次充值不清零、不覆盖，下季待生效不变。</div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close>取消</button>
+      <button type="submit" form="rechargeForm" class="btn-brand">确认充值并累加</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= 抽屉：流水 / 订单 ======================= -->
+<div class="drawer-overlay" id="drawerOverlay" hidden>
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-title" id="drawerTitle"></div>
+        <div class="drawer-sub" id="drawerSub"></div>
+      </div>
+      <button type="button" class="icon-btn drawer-close" data-close aria-label="关闭抽屉"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-foot" id="drawerFoot"></div>
+  </aside>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ------------------------------------------------------------------
+   GEO 监测配额管理 · 季度机制 Mock 数据（同季累加、季初清零）
+   说明：
+   1) 前 10 个部门名、归属小微、创建人参考 2026-12-23 现网走查；日期与余额为 Mock 数据；
+   2) 其余 63 个部门、订单金额/立项等为 Mock 构造数据，不代表真实单据或现网数值；
+   3) 季度：2026Q4 当前；2027Q1 下季；当前 Mock 时间 2026-12-30 09:20:00；
+   4) 口径：同一小微同季多单按到账逐笔累加，季初 00:00 清零上季余额。
+------------------------------------------------------------------ */
+const DEMO_NOW = '2026-12-30 09:20:00';
+const RATE_YUAN = 0.178;
+const RATE_MILLI = 178; // 0.178 元 = 178 毫（厘）
+
+const QUARTERS = {
+  '2026Q3': { code: '2026Q3', short: '2026 Q3', label: '2026年第三季度', start: '2026-07-01 00:00:00', end: '2026-09-30 23:59:59', switchAt: '2026-10-01 00:00:00', prev: null, next: '2026Q4' },
+  '2026Q4': { code: '2026Q4', short: '2026 Q4', label: '2026年第四季度', start: '2026-10-01 00:00:00', end: '2026-12-31 23:59:59', switchAt: '2027-01-01 00:00:00', prev: '2026Q3', next: '2027Q1' },
+  '2027Q1': { code: '2027Q1', short: '2027 Q1', label: '2027年第一季度', start: '2027-01-01 00:00:00', end: '2027-03-31 23:59:59', switchAt: '2027-04-01 00:00:00', prev: '2026Q4', next: '2027Q2' },
+  '2027Q2': { code: '2027Q2', short: '2027 Q2', label: '2027年第二季度', start: '2027-04-01 00:00:00', end: '2027-06-30 23:59:59', switchAt: '2027-07-01 00:00:00', prev: '2027Q1', next: null }
+};
+
+/* 第一页 10 条（部门名/归属参考 2026-12-23 走查；余额/消耗/日期为 Mock 构造） */
+const RAW_ACCOUNTS = [
+  { id: 'QTA-0001', name: '全屋智能产业小微', enabled: true,  baseBalance: 1760, baseTotal: 6000,  monthUsed: 240, creator: '王祖良', creatorId: '22019856', micro: '数字用户小微', createdAt: '2026-06-01 09:00:00', snapshot: true },
+  { id: 'QTA-0002', name: '全屋智能门锁用户小微', enabled: false, baseBalance: 5500, baseTotal: 5500, monthUsed: 0, creator: '王祖良', creatorId: '22019856', micro: '数字用户小微', createdAt: '2026-05-17 14:23:22', snapshot: true },
+  { id: 'QTA-0003', name: '中国区新渠道平台小微', enabled: true, baseBalance: 0, baseTotal: 8630, monthUsed: 0, creator: '王祖良', creatorId: '22019856', micro: '数字用户小微', createdAt: '2026-05-10 19:45:50', snapshot: true },
+  { id: 'QTA-0004', name: '数字用户技术小微', enabled: true, baseBalance: 0, baseTotal: 156, monthUsed: 0, creator: '王祖良', creatorId: '22019856', micro: '数字用户小微', createdAt: '2026-05-10 19:45:50', snapshot: true },
+  { id: 'QTA-0005', name: '成都市场小微', enabled: true, baseBalance: 30, baseTotal: 9420, monthUsed: 2700, creator: '王祖良', creatorId: '22019856', micro: '数字用户小微', createdAt: '2026-05-10 19:45:50', snapshot: true },
+  { id: 'QTA-0006', name: '南昌市场小微', enabled: true, baseBalance: 330, baseTotal: 14100, monthUsed: 2610, creator: '王祖良', creatorId: '22019856', micro: '数字用户小微', createdAt: '2026-05-10 19:45:50', snapshot: true },
+  { id: 'QTA-0007', name: '康养顶装集成小微', enabled: true, baseBalance: 0, baseTotal: 6240, monthUsed: 0, creator: '王祖良', creatorId: '22019856', micro: '数字用户小微', createdAt: '2026-05-10 19:45:50', snapshot: true },
+  { id: 'QTA-0008', name: '中国区海尔商城小微（在线）', enabled: true, baseBalance: 0, baseTotal: 900, monthUsed: 0, creator: '王祖良', creatorId: '22019856', micro: '数字用户小微', createdAt: '2026-05-10 19:45:50', snapshot: true },
+  { id: 'QTA-0009', name: '无锡市场小微', enabled: true, baseBalance: 18, baseTotal: 11448, monthUsed: 2700, creator: '王祖良', creatorId: '22019856', micro: '数字用户小微', createdAt: '2026-05-10 19:45:50', snapshot: true },
+  { id: 'QTA-0010', name: '沈阳市场小微', enabled: true, baseBalance: 18, baseTotal: 10500, monthUsed: 2700, creator: '王祖良', creatorId: '22019856', micro: '数字用户小微', createdAt: '2026-05-10 19:45:50', snapshot: true }
+];
+
+
+/* 全屋智能产业小微：从 2026 Q3 延续到 2026 Q4 的 Mock 流水，直接作为普通账户的本账户流水 */
+const MOCK_LEDGER_HISTORY = {
+  'QTA-0001': [
+    { kind: 'opening',  at: '2026-07-01 09:00:00', q: '2026Q3', units: 1500,  ref: '历史余额结转', memo: '上线盘点导入的结存可用余额' },
+    { kind: 'manual',   at: '2026-08-20 14:30:00', q: '2026Q3', units: 300,   ref: 'RG202608-01', memo: '2026 Q3 例外调账，到账直接累加可用' },
+    { kind: 'consume',  at: '2026-08-25 18:00:00', q: '2026Q3', units: 400,   ref: '消耗汇总', memo: '2026 Q3 质检通过问答对 · 08-25 批次' },
+    { kind: 'pending',  at: '2026-09-28 02:00:00', q: '2026Q4', units: 2000,  ref: 'ORD-010', orderId: 'ORD-010', ledgerNo: 'LS20260928020000001', memo: 'ORD-010 · 下季预充到账，进入 2026 Q4 待生效' },
+    { kind: 'expire',   at: '2026-10-01 00:00:00', q: '2026Q4', units: 1400,  ref: 'SW202610-01', memo: '2026 Q3 未用余额到期清零' },
+    { kind: 'activate', at: '2026-10-01 00:00:00', q: '2026Q4', units: 2000,  ref: 'SW202610-01', memo: '2026 Q4 待生效合计激活为可用' },
+    { kind: 'consume',  at: '2026-12-23 23:59:59', q: '2026Q4', units: 240,   ref: '消耗汇总', memo: '2026 Q4 质检通过问答对 · 12-23 批次' }
+  ]
+};
+
+/* 补充 63 个 Mock 构造部门，使总数与现网“共 73 条”一致 */
+const SYNTHETIC_NAMES = [
+  '北京市场小微', '上海市场小微', '天津市场小微', '重庆市场小微', '广州市场小微', '深圳市场小微',
+  '杭州市场小微', '南京市场小微', '苏州市场小微', '宁波市场小微', '合肥市场小微', '福州市场小微',
+  '厦门市场小微', '济南市场小微', '青岛市场小微', '郑州市场小微', '武汉市场小微', '长沙市场小微',
+  '南宁市场小微', '海口市场小微', '贵阳市场小微', '昆明市场小微', '西安市场小微', '兰州市场小微',
+  '太原市场小微', '石家庄市场小微', '唐山市场小微', '哈尔滨市场小微', '长春市场小微', '大连市场小微',
+  '呼和浩特市场小微', '银川市场小微', '西宁市场小微', '乌鲁木齐市场小微', '温州市场小微', '嘉兴市场小微',
+  '金华市场小微', '南通市场小微', '徐州市场小微', '烟台市场小微', '潍坊市场小微',
+  '冰箱国内市场小微', '洗衣机国内市场小微', '空调国内市场小微', '热水器国内市场小微', '厨电国内市场小微',
+  '水联网国内市场小微', '空气家电国内市场小微', '智慧楼宇小微', '商用制冷小微', '中央空调小微',
+  '清洁电器小微', '洗碗机小微', '干衣机小微', '净水机小微', '卡萨帝品牌小微', '统帅品牌小微',
+  '渠道运营小微', '电商运营小微', '海外业务小微', '服务小微', '用户体验小微', '数字化运营小微'
+];
+
+/* 充值订单（Mock）
+   status: credited=当前季可用；pending=下季待生效（已到账）；in_transit=供应商已接单、待到账；waiting_accept=待供应商接单
+   entryType: in_quarter=季内追加（T+1 立即累加入本季可用，不清零已有额度）；precharge=下季预充（T+1 入待生效，季初切换激活）
+   projectCycle=上游营销计划中心「项目周期」原值（Mock 用起止日期）；serviceQuarter 由 GEO 按项目周期所属自然季度派生
+   amountFen=含税立项金额（分）；times=floor(amountFen*10/178)，不跨单累计零头 */
+const ORDERS = [
+  {
+    id: 'ORD-001', projectNo: 'LX202612280018', projectName: 'GEO全屋智能产业小微数据采集服务',
+    dept: '全屋智能产业小微', scene: 'GEO全屋智能产业小微监测', sceneLevel: '三级',
+    amountFen: 600000, contract: 'TL2024062800022', payer: '海尔智家股份有限公司', supplier: '数说故事人工智能科技股份有限公司',
+    budgetLock: '已锁定', approval: '立项成功', execution: '待执行', allocated: '否',
+    sourceUpdatedAt: '2026-12-29 22:10:36', dataDate: '2026-12-28',
+    orderedAt: '2026-12-28 10:12:00', acceptedAt: '2026-12-28 16:40:00', acceptMode: 'explicit',
+    projectCycle: '2026-10-01 ~ 2026-12-31', entryType: 'in_quarter', status: 'credited',
+    creditedAt: '2026-12-29 02:00:08', batchNo: '20261229-01', ledgerNo: 'LS20261229020008001'
+  },
+  {
+    id: 'ORD-002', projectNo: 'LX202612280021', projectName: 'GEO无锡市场小微数据采集服务',
+    dept: '无锡市场小微', scene: 'GEO无锡市场小微监测', sceneLevel: '三级',
+    amountFen: 300000, contract: 'TL2024062800022', payer: '海尔智家股份有限公司', supplier: '数说故事人工智能科技股份有限公司',
+    budgetLock: '已锁定', approval: '立项成功', execution: '待执行', allocated: '否',
+    sourceUpdatedAt: '2026-12-29 22:18:04', dataDate: '2026-12-28',
+    orderedAt: '2026-12-28 10:15:00', acceptedAt: '2026-12-28 16:45:00', acceptMode: 'explicit',
+    projectCycle: '2026-10-01 ~ 2026-12-31', entryType: 'in_quarter', status: 'credited',
+    creditedAt: '2026-12-29 02:00:11', batchNo: '20261229-01', ledgerNo: 'LS20261229020011001'
+  },
+  {
+    id: 'ORD-003', projectNo: 'LX202612280026', projectName: 'GEO商城在线小微数据采集服务',
+    dept: '中国区海尔商城小微（在线）', scene: 'GEO中国区海尔商城小微（在线）监测', sceneLevel: '三级',
+    amountFen: 200000, contract: 'TL2024062800022', payer: '海尔智家股份有限公司', supplier: '数说故事人工智能科技股份有限公司',
+    budgetLock: '已锁定', approval: '立项成功', execution: '待执行', allocated: '否',
+    sourceUpdatedAt: '2026-12-29 22:26:51', dataDate: '2026-12-28',
+    orderedAt: '2026-12-28 10:20:00', acceptedAt: '2026-12-28 16:50:00', acceptMode: 'explicit',
+    projectCycle: '2026-10-01 ~ 2026-12-31', entryType: 'in_quarter', status: 'credited',
+    creditedAt: '2026-12-29 02:00:15', batchNo: '20261229-01', ledgerNo: 'LS20261229020015001'
+  },
+  {
+    id: 'ORD-004', projectNo: 'LX202612270009', projectName: 'GEO南昌市场小微数据采集服务',
+    dept: '南昌市场小微', scene: 'GEO南昌市场小微监测', sceneLevel: '三级',
+    amountFen: 400000, contract: 'TL2024062800022', payer: '海尔智家股份有限公司', supplier: '数说故事人工智能科技股份有限公司',
+    budgetLock: '已锁定', approval: '立项成功', execution: '待执行', allocated: '否',
+    sourceUpdatedAt: '2026-12-29 17:20:12', dataDate: '2026-12-29',
+    orderedAt: '2026-12-28 11:20:00', acceptedAt: '2026-12-29 09:40:00', acceptMode: 'explicit',
+    projectCycle: '2027-01-01 ~ 2027-03-31', entryType: 'precharge', status: 'pending',
+    creditedAt: '2026-12-30 02:00:12', batchNo: '20261230-01', ledgerNo: 'LS20261230020012001'
+  },
+  {
+    id: 'ORD-005', projectNo: 'LX202612250003', projectName: 'GEO成都市场小微数据采集服务',
+    dept: '成都市场小微', scene: 'GEO成都市场小微监测', sceneLevel: '三级',
+    amountFen: 500000, contract: 'TL2024062800022', payer: '海尔智家股份有限公司', supplier: '数说故事人工智能科技股份有限公司',
+    budgetLock: '已锁定', approval: '立项成功', execution: '待执行', allocated: '否',
+    sourceUpdatedAt: '2026-12-25 17:05:30', dataDate: '2026-12-25',
+    orderedAt: '2026-12-25 09:30:00', acceptedAt: '2026-12-25 17:10:00', acceptMode: 'explicit',
+    projectCycle: '2026-10-01 ~ 2026-12-31', entryType: 'in_quarter', status: 'credited',
+    creditedAt: '2026-12-26 02:00:07', batchNo: '20261226-01', ledgerNo: 'LS20261226020007001'
+  },
+  {
+    id: 'ORD-006', projectNo: 'LX202612290031', projectName: 'GEO成都市场小微数据采集服务（季内追加）',
+    dept: '成都市场小微', scene: 'GEO成都市场小微监测', sceneLevel: '三级',
+    amountFen: 200000, contract: 'TL2024062800022', payer: '重庆海尔家电销售股份有限公司', supplier: '数说故事人工智能科技股份有限公司',
+    budgetLock: '已锁定', approval: '立项成功', execution: '待执行', allocated: '否',
+    sourceUpdatedAt: '2026-12-29 23:02:11', dataDate: '2026-12-29',
+    orderedAt: '2026-12-29 11:20:00', acceptedAt: '2026-12-29 16:20:00', acceptMode: 'explicit',
+    projectCycle: '2026-10-01 ~ 2026-12-31', entryType: 'in_quarter', status: 'credited',
+    creditedAt: '2026-12-30 02:00:09', batchNo: '20261230-01', ledgerNo: 'LS20261230020009001'
+  },
+  {
+    id: 'ORD-007', projectNo: 'LX202612290037', projectName: 'GEO无锡市场小微数据采集服务（下季预充）',
+    dept: '无锡市场小微', scene: 'GEO无锡市场小微监测', sceneLevel: '三级',
+    amountFen: 500000, contract: 'TL2024062800022', payer: '海尔智家股份有限公司', supplier: '数说故事人工智能科技股份有限公司',
+    budgetLock: '已锁定', approval: '立项成功', execution: '待执行', allocated: '否',
+    sourceUpdatedAt: '2026-12-29 22:58:43', dataDate: '2026-12-29',
+    orderedAt: '2026-12-29 09:30:00', acceptedAt: '2026-12-29 16:00:00', acceptMode: 'explicit',
+    projectCycle: '2027-01-01 ~ 2027-03-31', entryType: 'precharge', status: 'pending',
+    creditedAt: '2026-12-30 02:00:16', batchNo: '20261230-01', ledgerNo: 'LS20261230020016001'
+  },
+  {
+    id: 'ORD-008', projectNo: 'LX202612280045', projectName: 'GEO康养顶装集成小微数据采集服务（下季预充）',
+    dept: '康养顶装集成小微', scene: 'GEO康养顶装集成小微监测', sceneLevel: '三级',
+    amountFen: 300000, contract: 'TL2024062800022', payer: '海尔智家股份有限公司', supplier: '数说故事人工智能科技股份有限公司',
+    budgetLock: '已锁定', approval: '立项成功', execution: '待执行', allocated: '否',
+    sourceUpdatedAt: '2026-12-30 08:45:00', dataDate: '2026-12-29',
+    orderedAt: '2026-12-29 15:30:00', acceptedAt: '2026-12-30 08:45:00', acceptMode: 'explicit',
+    projectCycle: '2027-01-01 ~ 2027-03-31', entryType: 'precharge', status: 'in_transit',
+    expectedPendingAt: '2026-12-31 02:00:00', expectedBatchNo: '20261231-01', ledgerNo: 'LS20261231020000001'
+  },
+  {
+    id: 'ORD-009', projectNo: 'LX202612290042', projectName: 'GEO全屋智能产业小微数据采集服务（下季预充）',
+    dept: '全屋智能产业小微', scene: 'GEO全屋智能产业小微监测', sceneLevel: '三级',
+    amountFen: 400000, contract: 'TL2024062800022', payer: '海尔智家股份有限公司', supplier: '数说故事人工智能科技股份有限公司',
+    budgetLock: '已锁定', approval: '立项成功', execution: '待执行', allocated: '否',
+    sourceUpdatedAt: '2026-12-29 18:05:12', dataDate: '2026-12-29',
+    orderedAt: '2026-12-29 17:35:00', acceptedAt: null, acceptMode: 'deemed_if_no_response',
+    projectCycle: '2027-01-01 ~ 2027-03-31', entryType: 'precharge', status: 'waiting_accept',
+    acceptanceDeadline: '2027-01-06 17:35:00', expectedPendingAt: '2027-01-07 02:00:00', expectedBatchNo: '20270107-01'
+  },
+  {
+    id: 'ORD-010', projectNo: 'LX202609250007', projectName: 'GEO全屋智能产业小微数据采集服务（Q4 预充）',
+    dept: '全屋智能产业小微', scene: 'GEO全屋智能产业小微监测', sceneLevel: '三级',
+    amountFen: 35600, contract: 'TL2024062800022', payer: '海尔智家股份有限公司', supplier: '数说故事人工智能科技股份有限公司',
+    budgetLock: '已锁定', approval: '立项成功', execution: '待执行', allocated: '否',
+    sourceUpdatedAt: '2026-09-26 16:20:00', dataDate: '2026-09-25',
+    orderedAt: '2026-09-25 10:20:00', acceptedAt: '2026-09-25 17:05:00', acceptMode: 'explicit',
+    projectCycle: '2026-10-01 ~ 2026-12-31', entryType: 'precharge', status: 'credited',
+    creditedAt: '2026-09-28 02:00:00', activatedAt: '2026-10-01 00:00:00', batchNo: '20260928-01', ledgerNo: 'LS20260928020000001'
+  }
+];
+
+</script>
+<script>
+/* ==================================================================
+   GEO 监测配额管理 · 季度机制 v2.2 交互
+   数据：data.js（Mock）
+================================================================== */
+(function () {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const icon = (name, cls) => `<svg class="icon${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+  const fmt = (n) => {
+    const v = Math.round(Number(n) || 0);
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  };
+  const fmtMoney = (fen) => (Number(fen || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtMilliYuan = (milli) => (Number(milli || 0) / 1000).toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const sum = (list) => list.reduce((a, b) => a + b, 0);
+  const shortAt = (s) => s ? s.slice(5, 16) : '—';
+
+  const SNAPSHOT_AT = '2026-12-23 23:59:59';
+  const OPERATOR = '王祖良(22019856)';
+  const OPERATOR_ID = '22019856';
+  const DEFAULT_ACCOUNT_FILTERS = { start: '2025-12-23', end: '2026-12-30', dept: '', status: 'all', creator: 'all', source: 'all' };
+  const DEFAULT_ORDER_FILTERS = { dept: 'all', status: 'all', quarter: 'all', kw: '' };
+
+  const KIND_LABEL = { auto: '自动充值', manual: '人工充值', opening: '历史余额结转', consume: '监测消耗', pending: '待生效', clear: '充值清零', expire: '到期清零', activate: '季初激活' };
+  const KIND_CLASS = { auto: 'auto', manual: 'manual', opening: 'base', consume: 'consume', pending: 'pending', clear: 'clear', expire: 'clear', activate: 'activate' };
+
+  function initialState() {
+    return {
+      tab: 'accounts',
+      filters: { ...DEFAULT_ACCOUNT_FILTERS },
+      orderFilters: { ...DEFAULT_ORDER_FILTERS },
+      accountSort: { key: 'createdAt', dir: 'desc' },
+      pageSize: { accounts: 10, orders: 10 },
+      pages: { accounts: 1, orders: 1 },
+      ledgerFilter: 'all',
+      drawer: null,
+      rechargeDeptId: null,
+      currentQ: '2026Q4',
+      nextQ: '2027Q1',
+      asOf: DEMO_NOW
+    };
+  }
+
+  let state = initialState();
+  let accountList = [];
+  let accountById = new Map();
+  let accountByName = new Map();
+  let orders = [];
+  let orderById = new Map();
+  let ledgerSeq = 0;
+  let manualSeq = 0;
+  let toastTimer = null;
+
+  /* ---------------- quarter helpers ---------------- */
+  const qShort = (q) => (QUARTERS[q] ? QUARTERS[q].short : q || '—');
+  const qLabel = (q) => (QUARTERS[q] ? QUARTERS[q].label : q || '—');
+
+  function quarterOf(at) {
+    if (!at) return null;
+    const prefix = at.slice(0, 7);
+    if (prefix >= '2026-10' && prefix <= '2026-12') return '2026Q4';
+    if (prefix >= '2027-01' && prefix <= '2027-03') return '2027Q1';
+    if (prefix >= '2027-04' && prefix <= '2027-06') return '2027Q2';
+    if (prefix >= '2026-07' && prefix <= '2026-09') return '2026Q3';
+    return null;
+  }
+
+  function quarterFromProjectCycle(cycle) {
+    const m = String(cycle || '').match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+    if (!m) return null;
+    const year = Number(m[1]);
+    const month = Number(m[2]);
+    const q = Math.floor((month - 1) / 3) + 1;
+    return `${year}Q${q}`;
+  }
+
+  /* ---------------- ledger engine ---------------- */
+  function appendLedger(acc, kind, opts) {
+    const at = opts.at;
+    const q = opts.q || quarterOf(at);
+    const units = Number(opts.units || 0);
+    const beforeAvail = acc.balance;
+    const beforePending = acc.pending;
+    let da = 0;
+    let dp = 0;
+    switch (kind) {
+      case 'opening': case 'auto': case 'manual': da = units; break;
+      case 'pending': dp = units; break;
+      case 'activate': da = units; dp = -units; break;
+      case 'clear': case 'expire': case 'consume': da = -units; break;
+      default: break;
+    }
+    acc.balance += da;
+    acc.pending += dp;
+    if (q) {
+      if (!acc.qSources[q]) acc.qSources[q] = { opening: 0, auto: 0, manual: 0, activate: 0 };
+      acc.qInflow[q] = acc.qInflow[q] || 0;
+      acc.qConsumed[q] = acc.qConsumed[q] || 0;
+      acc.qCleared[q] = acc.qCleared[q] || 0;
+      if (kind === 'opening') { acc.qSources[q].opening += units; acc.qInflow[q] += units; }
+      else if (kind === 'auto') { acc.qSources[q].auto += units; acc.qInflow[q] += units; }
+      else if (kind === 'manual') { acc.qSources[q].manual += units; acc.qInflow[q] += units; }
+      else if (kind === 'activate') { acc.qSources[q].activate += units; acc.qInflow[q] += units; }
+      else if (kind === 'consume') acc.qConsumed[q] += units;
+      else if (kind === 'clear' || kind === 'expire') acc.qCleared[q] += units;
+    }
+    const entry = {
+      seq: ++ledgerSeq, kind, at, q, availDelta: da, pendingDelta: dp,
+      availBefore: beforeAvail, availAfter: acc.balance, pendingBefore: beforePending, pendingAfter: acc.pending,
+      memo: opts.memo || '', ref: opts.ref || '—', orderId: opts.orderId || null, ledgerNo: opts.ledgerNo || null
+    };
+    acc.ledger.push(entry);
+    return entry;
+  }
+
+  /* ---------------- build demo ---------------- */
+  function buildDemo() {
+    ledgerSeq = 0;
+    manualSeq = 0;
+    accountList = [];
+    RAW_ACCOUNTS.forEach((a) => {
+      accountList.push({
+        ...a, qSources: {}, qInflow: {}, qConsumed: {}, qCleared: {},
+        balance: 0, pending: 0, totalBase: a.baseTotal, ledger: []
+      });
+    });
+    SYNTHETIC_NAMES.forEach((name, i) => {
+      const k = i + 1;
+      const total = k % 9 === 0 ? 0 : (3 + (k * 37) % 7) * 390;
+      const used = total === 0 ? 0 : Math.floor(total * ((((k * 7) % 5) + 1) / 10));
+      const day = String(1 + ((i * 3) % 28)).padStart(2, '0');
+      const mo = String(1 + (i % 3)).padStart(2, '0');
+      const hh = String(9 + ((i * 7) % 10)).padStart(2, '0');
+      const mm = String((i * 13) % 60).padStart(2, '0');
+      const ss = String((i * 17) % 60).padStart(2, '0');
+      accountList.push({
+        id: 'QTA-' + String(11 + i).padStart(4, '0'), name,
+        enabled: k % 13 !== 0, baseBalance: total - used, baseTotal: total, monthUsed: used,
+        creator: '王祖良', creatorId: OPERATOR_ID, creatorAvatar: '', micro: '数字用户小微',
+        createdAt: `2026-${mo}-${day} ${hh}:${mm}:${ss}`, snapshot: false,
+        qSources: {}, qInflow: {}, qConsumed: {}, qCleared: {}, balance: 0, pending: 0, totalBase: total, ledger: []
+      });
+    });
+    accountById = new Map(accountList.map((a) => [a.id, a]));
+    accountByName = new Map(accountList.map((a) => [a.name, a]));
+
+    orders = ORDERS.map((o) => {
+      const times = Math.floor(o.amountFen * 10 / RATE_MILLI);
+      const remainderMilli = o.amountFen * 10 - times * RATE_MILLI;
+      const acc = accountByName.get(o.dept);
+      const serviceQuarter = quarterFromProjectCycle(o.projectCycle);
+      return { ...o, serviceQuarter, times, remainderMilli, accountId: acc ? acc.id : null, activatedAt: o.activatedAt || null };
+    });
+    orderById = new Map(orders.map((o) => [o.id, o]));
+
+    /* 全屋智能产业小微：直接按业务发生顺序写入本账户流水（历史余额结转 → ... → 自动充值） */
+    const presetAccounts = new Set(Object.keys(MOCK_LEDGER_HISTORY));
+    const presetOrderIds = new Set();
+    Object.entries(MOCK_LEDGER_HISTORY).forEach(([id, events]) => {
+      const acc = accountById.get(id);
+      if (!acc) return;
+      events.forEach((ev) => {
+        appendLedger(acc, ev.kind, { ...ev });
+        if (ev.orderId) presetOrderIds.add(ev.orderId);
+      });
+    });
+
+    /* 其余账户：历史余额结转 + 本季消耗还原 */
+    accountList.forEach((acc) => {
+      if (presetAccounts.has(acc.id)) return;
+      const opening = acc.baseBalance + acc.monthUsed;
+      if (opening > 0) {
+        appendLedger(acc, 'opening', {
+          units: opening, at: acc.createdAt, q: '2026Q4', ref: '历史余额结转',
+          memo: '历史余额结转导入'
+        });
+      }
+      if (acc.monthUsed > 0) {
+        appendLedger(acc, 'consume', {
+          units: acc.monthUsed, at: SNAPSHOT_AT, q: '2026Q4', ref: '消耗汇总',
+          memo: '2026 Q4 质检通过问答对 · 12-30 批次'
+        });
+      }
+    });
+
+    /* Q4 季内到账订单：同季多单按到账逐笔累加，不清零已有可用额度（v2.1 确认口径） */
+    orders.filter((o) => o.status === 'credited').sort((a, b) => a.creditedAt.localeCompare(b.creditedAt)).forEach((o) => {
+      const acc = o.accountId ? accountById.get(o.accountId) : null;
+      if (!acc || presetOrderIds.has(o.id)) return;
+      appendLedger(acc, 'auto', {
+        units: o.times, at: o.creditedAt, ref: o.id, orderId: o.id, ledgerNo: o.ledgerNo,
+        memo: `${o.id} · ${o.projectName}`
+      });
+    });
+
+    /* Q1 预充已到账订单：只进待生效 */
+    orders.filter((o) => o.status === 'pending').sort((a, b) => a.creditedAt.localeCompare(b.creditedAt)).forEach((o) => {
+      const acc = o.accountId ? accountById.get(o.accountId) : null;
+      if (!acc || presetOrderIds.has(o.id)) return;
+      appendLedger(acc, 'pending', {
+        units: o.times, at: o.creditedAt, ref: o.id, orderId: o.id, ledgerNo: o.ledgerNo,
+        memo: `${o.id} · ${o.projectName} · 服务 ${qShort(o.serviceQuarter)}`
+      });
+    });
+  }
+
+  /* ---------------- derived data ---------------- */
+  function serviceState(acc) {
+    if (!acc.enabled) return { key: 'off', label: '已停用', cls: 'off' };
+    if (acc.balance > 0) return { key: 'run', label: '服务中', cls: 'run' };
+    return { key: 'pause', label: '余额暂停', cls: 'pause' };
+  }
+
+  function qInflow(acc, q) { q = q || state.currentQ; return (acc.qInflow && acc.qInflow[q]) || 0; }
+  function qConsumed(acc, q) { q = q || state.currentQ; return (acc.qConsumed && acc.qConsumed[q]) || 0; }
+  function qCleared(acc, q) { q = q || state.currentQ; return (acc.qCleared && acc.qCleared[q]) || 0; }
+
+  /* 下季预测：已到账待生效 + 预计切换前到账的在途/待接单；未接单的按预计接单/T+1 判断 */
+  function projection(acc) {
+    const q = state.nextQ;
+    if (!q) return { pending: 0, inTransitBefore: 0, waitingBefore: 0, inTransitAfter: 0, waitingAfter: 0, beforeTotal: 0, projected: 0 };
+    const switchAt = QUARTERS[q].start;
+    let inTransitBefore = 0, waitingBefore = 0, inTransitAfter = 0, waitingAfter = 0;
+    orders.forEach((o) => {
+      if (o.accountId !== acc.id || o.serviceQuarter !== q) return;
+      if (o.status !== 'in_transit' && o.status !== 'waiting_accept') return;
+      const before = o.expectedPendingAt && o.expectedPendingAt <= switchAt;
+      if (o.status === 'in_transit') { if (before) inTransitBefore += o.times; else inTransitAfter += o.times; }
+      else { if (before) waitingBefore += o.times; else waitingAfter += o.times; }
+    });
+    return {
+      pending: acc.pending, inTransitBefore, waitingBefore, inTransitAfter, waitingAfter,
+      beforeTotal: inTransitBefore + waitingBefore, projected: acc.pending + inTransitBefore + waitingBefore
+    };
+  }
+
+  function orderViewStatus(o) {
+    if (o.status === 'credited') {
+      const q = QUARTERS[o.serviceQuarter];
+      const expired = q && state.currentQ !== o.serviceQuarter && state.asOf > q.end;
+      if (expired) return { key: 'expired', label: '已到期', pill: 'skip', sub: `已到期（${qShort(o.serviceQuarter)}）` };
+      return { key: 'credited', label: '已入账', pill: '', sub: `入账 ${shortAt(o.creditedAt)}` };
+    }
+    if (o.status === 'pending') return { key: 'pending', label: '待生效', pill: 'pending', sub: `预充 ${shortAt(o.creditedAt)}` };
+    if (o.status === 'in_transit') return { key: 'in_transit', label: '待到账', pill: 'wait', sub: `预计 ${shortAt(o.expectedPendingAt)}` };
+    if (o.status === 'waiting_accept') return { key: 'waiting_accept', label: '待接单', pill: 'wait', sub: `预计 ${shortAt(o.expectedPendingAt)}` };
+    return { key: 'unknown', label: '—', pill: 'skip', sub: '' };
+  }
+
+  function orderEntryLabel(o) {
+    if (o.entryType === 'precharge') {
+      const q = QUARTERS[o.serviceQuarter];
+      if (q && state.asOf >= q.start && o.status !== 'pending' && o.status !== 'in_transit' && o.status !== 'waiting_accept') return '季初激活';
+      return '下季预充';
+    }
+    return '季内追加';
+  }
+
+  function latestOrderAt(o) {
+    if (o.status === 'credited' || o.status === 'pending') return o.creditedAt || o.orderedAt;
+    if (o.status === 'in_transit') return o.acceptedAt || o.orderedAt;
+    return o.orderedAt;
+  }
+
+  /* ---------------- toast / modal ---------------- */
+  function toast(msg) {
+    const el = $('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+  }
+
+  function showModal(id) {
+    const el = $(id);
+    if (el) el.hidden = false;
+  }
+
+  function hideLayer(el) {
+    if (!el) return;
+    if (el.classList.contains('overlay') || el.classList.contains('drawer-overlay')) el.hidden = true;
+  }
+
+  function closeAllLayers() {
+    ['ruleModal', 'newDeptModal', 'rechargeModal', 'drawerOverlay'].forEach((id) => {
+      const el = $(id);
+      if (el) el.hidden = true;
+    });
+    state.drawer = null;
+  }
+
+  /* ---------------- render shell / banner ---------------- */
+  function renderTabs() {
+    document.querySelectorAll('#tabs .tab').forEach((btn) => {
+      const active = btn.dataset.tab === state.tab;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    const panel = $('tabPanel');
+    if (panel) panel.setAttribute('aria-labelledby', 'tab-' + state.tab);
+    const ba = $('badgeAccounts'); if (ba) ba.textContent = String(accountList.length);
+    const bo = $('badgeOrders'); if (bo) bo.textContent = String(orders.length);
+  }
+
+  /* ---------------- pagination ---------------- */
+  function pageNumbers(cur, total) {
+    if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+    const out = [1];
+    if (cur > 3) out.push('…');
+    for (let i = Math.max(2, cur - 1); i <= Math.min(total - 1, cur + 1); i++) out.push(i);
+    if (cur < total - 2) out.push('…');
+    out.push(total);
+    return out;
+  }
+
+  function pagerHtml(kind, total, size) {
+    const pages = Math.max(1, Math.ceil(total / size));
+    const cur = Math.min(Math.max(1, state.pages[kind] || 1), pages);
+    state.pages[kind] = cur;
+    const nums = pageNumbers(cur, pages).map((n) => {
+      if (n === '…') return '<button type="button" class="ellipsis" disabled>…</button>';
+      return `<button type="button" class="${n === cur ? 'active' : ''}" data-action="page" data-kind="${kind}" data-page="${n}"${n === cur ? ' aria-current="page"' : ''}>${n}</button>`;
+    }).join('');
+    const sizes = [10, 20, 50].map((n) => `<option value="${n}"${n === size ? ' selected' : ''}>${n} 条/页</option>`).join('');
+    return `<div class="pager">
+      <span class="pager-total">共 ${fmt(total)} 条</span>
+      <button type="button" class="nav-arrow" data-action="page" data-kind="${kind}" data-page="${cur - 1}"${cur <= 1 ? ' disabled' : ''} aria-label="上一页">${icon('chevron-left', 'xs')}</button>
+      ${nums}
+      <button type="button" class="nav-arrow" data-action="page" data-kind="${kind}" data-page="${cur + 1}"${cur >= pages ? ' disabled' : ''} aria-label="下一页">${icon('chevron-right', 'xs')}</button>
+      <select class="inp pager-size" data-role="page-size" data-kind="${kind}" aria-label="每页条数">${sizes}</select>
+    </div>`;
+  }
+
+  function emptyRow(cols, text) {
+    return `<tr><td colspan="${cols}" class="empty-cell"><div class="empty-state"><div class="empty-ico">${icon('receipt')}</div><b>${esc(text || '没有符合条件的记录')}</b><span>调整筛选条件或点击「重置」后再试</span></div></td></tr>`;
+  }
+
+  /* ---------------- accounts ---------------- */
+  function getFilteredAccounts() {
+    const f = state.filters;
+    let list = accountList.filter((a) => {
+      const day = a.createdAt.slice(0, 10);
+      if (f.start && day < f.start) return false;
+      if (f.end && day > f.end) return false;
+      if (f.dept && !a.name.toLowerCase().includes(f.dept.toLowerCase())) return false;
+      if (f.status !== 'all' && serviceState(a).key !== f.status) return false;
+      if (f.creator !== 'all' && `${a.creator}(${a.creatorId})` !== f.creator) return false;
+      if (f.source !== 'all') {
+        const src = (a.qSources[state.currentQ] || {});
+        if (!(Number(src[f.source] || 0) > 0)) return false;
+      }
+      return true;
+    });
+    const { key, dir } = state.accountSort;
+    const sign = dir === 'asc' ? 1 : -1;
+    list = list.slice().sort((a, b) => {
+      let va, vb;
+      if (key === 'createdAt') { va = a.createdAt; vb = b.createdAt; }
+      else if (key === 'balance') { va = a.balance; vb = b.balance; }
+      else if (key === 'pending') { va = a.pending; vb = b.pending; }
+      else if (key === 'inflow') { va = qInflow(a); vb = qInflow(b); }
+      else if (key === 'consumed') { va = qConsumed(a); vb = qConsumed(b); }
+      else if (key === 'cleared') { va = qCleared(a); vb = qCleared(b); }
+      else { va = a.createdAt; vb = b.createdAt; }
+      if (va < vb) return -1 * sign;
+      if (va > vb) return 1 * sign;
+      return a.id.localeCompare(b.id);
+    });
+    return list;
+  }
+
+  function thSort(key, label) {
+    const active = state.accountSort.key === key;
+    const dir = active ? state.accountSort.dir : '';
+    return `<button type="button" class="th-sort${active ? ' active' : ''}" data-action="sort" data-key="${key}" title="点击按${label}排序">${label}<span class="sort-ind">${active ? (dir === 'asc' ? '↑' : '↓') : '⇅'}</span></button>`;
+  }
+
+  function sourceTags(a) {
+    const src = (a.qSources[state.currentQ] || {});
+    const tags = [];
+    if (src.auto > 0) tags.push(['auto', '自动']);
+    if (src.manual > 0) tags.push(['manual', '人工']);
+    if (src.activate > 0) tags.push(['activate', '季初激活']);
+    if (src.opening > 0) tags.push(['base', '历史余额结转']);
+    if (!tags.length) return '<span class="none-tag">本季无入账</span>';
+    return tags.map(([k, t]) => `<span class="tag-ledger ${k}">${t}</span>`).join('');
+  }
+
+  function pendingCell(a) {
+    const p = projection(a);
+    let sub = '';
+    if (p.inTransitBefore > 0) sub = `<span class="p-sub" title="供应商已接单，预计 ${state.nextQ ? QUARTERS[state.nextQ].start.slice(0, 10) : ''} 前到账">在途 +${fmt(p.inTransitBefore)}</span>`;
+    else if (p.waitingBefore > 0) sub = `<span class="p-sub" title="待接单，但预计切换前到账">待接单 +${fmt(p.waitingBefore)}</span>`;
+    else if (p.inTransitAfter > 0) sub = `<span class="p-sub" title="预计下季季初之后到账，切换时不激活">在途 +${fmt(p.inTransitAfter)}</span>`;
+    else if (p.waitingAfter > 0) sub = `<span class="p-sub" title="待接单，且预计晚于下季季初到账，不计入待生效">待接单 +${fmt(p.waitingAfter)}</span>`;
+    return `<div class="cell-pending" title="待生效=${p.pending}；预计切换前到账=${p.beforeTotal}；预计切换后到账=${p.inTransitAfter + p.waitingAfter}"><span class="p-main ${p.pending === 0 ? 'zero' : ''}">${fmt(p.pending)}</span>${sub}</div>`;
+  }
+
+  const lastChar = (value) => {
+    const chars = Array.from(String(value || '').trim());
+    return chars.length ? chars[chars.length - 1] : '?';
+  };
+
+  function creatorAvatar(a) {
+    const url = a.creatorAvatar || a.creatorAvatarUrl || '';
+    if (url) return `<span class="mini-avatar has-img"><img src="${esc(url)}" alt="" loading="lazy"></span>`;
+    return `<span class="mini-avatar" aria-hidden="true">${esc(lastChar(a.creator))}</span>`;
+  }
+
+  function accountsHtml() {
+    const all = getFilteredAccounts();
+    const size = state.pageSize.accounts;
+    const total = all.length;
+    const pages = Math.max(1, Math.ceil(total / size));
+    state.pages.accounts = Math.min(Math.max(1, state.pages.accounts), pages);
+    const list = all.slice((state.pages.accounts - 1) * size, state.pages.accounts * size);
+    const totalAvailable = sum(accountList.map((a) => a.balance));
+    const totalPending = sum(accountList.map((a) => a.pending));
+    const totalConsumed = sum(accountList.map((a) => qConsumed(a)));
+    const totalCleared = sum(accountList.map((a) => qCleared(a)));
+    const creators = Array.from(new Set(accountList.map((a) => `${a.creator}(${a.creatorId})`)));
+    const statusOpts = [['all', '全部'], ['run', '服务中'], ['pause', '余额暂停'], ['off', '已停用']];
+    const sourceOpts = [['all', '全部来源'], ['auto', '自动充值'], ['manual', '人工充值'], ['opening', '历史余额结转'], ['activate', '季初激活']];
+
+    const rows = list.map((a) => {
+      const svc = serviceState(a);
+      const inf = qInflow(a);
+      const con = qConsumed(a);
+      const clr = qCleared(a);
+      return `<tr data-account-id="${esc(a.id)}">
+        <td><button type="button" class="dept-link" data-action="open-ledger" data-id="${esc(a.id)}" title="${esc(a.name)}">${esc(a.name)}</button></td>
+        <td><div class="status-cell"><button type="button" class="switch ${a.enabled ? 'on' : ''}" role="switch" aria-checked="${a.enabled ? 'true' : 'false'}" aria-label="切换 ${esc(a.name)} 账户状态" data-action="toggle-account" data-id="${esc(a.id)}"><span class="knob"></span></button><span class="svc-state ${svc.cls}">${svc.label}</span></div></td>
+        <td class="num"><span class="available-val ${a.balance === 0 ? 'zero' : ''}">${fmt(a.balance)}</span></td>
+        <td class="num">${pendingCell(a)}</td>
+        <td class="num">${inf ? fmt(inf) : '<span class="zero">0</span>'}</td>
+        <td class="num">${con ? fmt(con) : '<span class="zero">0</span>'}</td>
+        <td class="num"><span class="cleared-val ${clr === 0 ? 'zero' : ''}">${fmt(clr)}</span></td>
+        <td><span class="creator-chip">${creatorAvatar(a)}<span class="creator-text">${esc(a.creator)}(${esc(a.creatorId)})</span></span></td>
+        <td><span class="cell-main">${esc(a.micro)}</span></td>
+        <td><span class="creator-text" title="${esc(a.createdAt)}">${esc(a.createdAt)}</span></td>
+        <td><span style="display:inline-flex;align-items:center;gap:7px;"><button type="button" class="op-link" data-action="open-ledger" data-id="${esc(a.id)}">记录</button><button type="button" class="op-link" data-action="open-recharge" data-id="${esc(a.id)}">充值</button></span></td>
+      </tr>`;
+    }).join('');
+
+    return `
+      <div class="kpi-row">
+        <div class="kpi"><div class="kpi-label">配额部门总数</div><div class="kpi-value">${fmt(accountList.length)}<span class="unit">个</span></div></div>
+        <div class="kpi"><div class="kpi-label">本季可用余额 · ${qShort(state.currentQ)}</div><div class="kpi-value">${fmt(totalAvailable)}<span class="unit">次</span></div></div>
+        <div class="kpi blue"><div class="kpi-label">下季待生效 · ${state.nextQ ? qShort(state.nextQ) : '—'}</div><div class="kpi-value">${fmt(totalPending)}<span class="unit">次</span></div></div>
+        <div class="kpi"><div class="kpi-label">本季消耗</div><div class="kpi-value">${fmt(totalConsumed)}<span class="unit">次</span></div></div>
+        <div class="kpi"><div class="kpi-label">本季已清零</div><div class="kpi-value">${fmt(totalCleared)}<span class="unit">次</span></div></div>
+      </div>
+      <div class="filter-area">
+        <div class="field"><span>创建时间</span><div class="date-box"><input class="inp inp-date" id="fStart" type="text" value="${esc(state.filters.start)}" aria-label="创建开始日期"><span class="tilde">~</span><input class="inp inp-date" id="fEnd" type="text" value="${esc(state.filters.end)}" aria-label="创建结束日期"></div></div>
+        <div class="field"><span>配额部门</span><input class="inp w-dept" id="fDept" type="text" placeholder="小微名称模糊搜索" value="${esc(state.filters.dept)}"></div>
+        <div class="field"><span>运行状态</span><select class="inp w-status" id="fStatus">${statusOpts.map(([v, t]) => `<option value="${v}"${state.filters.status === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
+        <div class="field"><span>创建人</span><select class="inp w-creator" id="fCreator"><option value="all">全部</option>${creators.map((c) => `<option value="${esc(c)}"${state.filters.creator === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+        <div class="field"><span>充值来源</span><select class="inp w-source" id="fSource">${sourceOpts.map(([v, t]) => `<option value="${v}"${state.filters.source === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
+        <div class="filter-actions"><button type="button" class="btn query" data-action="apply-accounts">查询</button><button type="button" class="btn" data-action="reset-accounts">重置</button></div>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="btn-ghost" data-action="export-accounts">${icon('download', 'sm')}导出数据</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table accounts-table" aria-label="配额账户列表">
+          <colgroup><col style="width:218px"><col style="width:64px"><col style="width:86px"><col style="width:132px"><col style="width:86px"><col style="width:82px"><col style="width:82px"><col style="width:134px"><col style="width:96px"><col style="width:152px"><col style="width:88px"></colgroup>
+          <thead><tr>
+            <th>配额部门</th><th>状态</th><th class="num">${thSort('balance', '本季可用(次)')}</th><th class="num">${thSort('pending', '下季待生效(次)')}</th><th class="num">${thSort('inflow', '本季入账(次)')}</th><th class="num">${thSort('consumed', '本季消耗(次)')}</th><th class="num">${thSort('cleared', '本季清零(次)')}</th><th>创建人</th><th>小微</th><th>${thSort('createdAt', '创建时间')}</th><th>操作</th>
+          </tr></thead>
+          <tbody>${rows || emptyRow(11)}</tbody>
+        </table>
+      </div>
+      ${total ? pagerHtml('accounts', total, size) : ''}`;
+  }
+
+  function applyAccountFilters() {
+    const v = (id) => ($(id) && $(id).value != null ? $(id).value.trim() : '');
+    state.filters.start = v('fStart');
+    state.filters.end = v('fEnd');
+    state.filters.dept = v('fDept');
+    state.filters.status = v('fStatus') || 'all';
+    state.filters.creator = v('fCreator') || 'all';
+    state.filters.source = v('fSource') || 'all';
+    state.pages.accounts = 1;
+    render();
+  }
+
+  function resetAccountFilters() {
+    state.filters = { ...DEFAULT_ACCOUNT_FILTERS };
+    state.pages.accounts = 1;
+    render();
+  }
+
+  /* ---------------- orders ---------------- */
+  function getFilteredOrders() {
+    const f = state.orderFilters;
+    const kw = (f.kw || '').trim().toLowerCase();
+    return orders.filter((o) => {
+      if (f.dept !== 'all' && o.accountId !== f.dept) return false;
+      if (f.status !== 'all' && orderViewStatus(o).key !== f.status) return false;
+      if (f.quarter !== 'all' && o.serviceQuarter !== f.quarter) return false;
+      if (kw) {
+        const hay = `${o.id} ${o.projectNo} ${o.projectName} ${o.dept} ${o.scene}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    }).slice().sort((a, b) => latestOrderAt(b).localeCompare(latestOrderAt(a)) || a.id.localeCompare(b.id));
+  }
+
+  function ordersHtml() {
+    const f = state.orderFilters;
+    const all = getFilteredOrders();
+    const size = state.pageSize.orders;
+    const total = all.length;
+    const pages = Math.max(1, Math.ceil(total / size));
+    state.pages.orders = Math.min(Math.max(1, state.pages.orders), pages);
+    const list = all.slice((state.pages.orders - 1) * size, state.pages.orders * size);
+
+    const curCredited = orders.filter((o) => o.status === 'credited' && o.serviceQuarter === state.currentQ);
+    const pendingNext = orders.filter((o) => o.status === 'pending' && o.serviceQuarter === state.nextQ);
+    const inFlight = orders.filter((o) => ['in_transit', 'waiting_accept'].includes(o.status));
+    const cleared = sum(accountList.map((a) => qCleared(a)));
+    const statusOpts = [['all', '全部'], ['credited', '已入账'], ['pending', '待生效'], ['in_transit', '待到账'], ['waiting_accept', '待接单'], ['expired', '已到期']];
+    const qOpts = [['all', '全部季度'], ['2026Q4', '2026 Q4'], ['2027Q1', '2027 Q1']];
+
+    const rows = list.map((o) => {
+      const st = orderViewStatus(o);
+      const entry = orderEntryLabel(o);
+      const batch = o.batchNo || o.expectedBatchNo || '—';
+      const batchSub = o.batchNo ? '' : '<span class="cell-sub">（预计）</span>';
+      return `<tr data-order-id="${esc(o.id)}">
+        <td><button type="button" class="order-id-btn" data-action="open-order" data-id="${esc(o.id)}">${esc(o.id)}</button><span class="order-cell-sub">数据 ${esc(o.dataDate)}</span></td>
+        <td><span class="cell-main" title="${esc(o.projectName)}">${esc(o.projectName)}</span><span class="cell-sub mono">立项 ${esc(o.projectNo)}</span></td>
+        <td><span class="cell-main" title="${esc(o.dept)}">${esc(o.dept)}</span><span class="cell-sub" title="${esc(o.scene)}">${esc(o.scene)}</span></td>
+        <td class="num"><span class="cell-main amount">¥${fmtMoney(o.amountFen)}</span><span class="cell-sub num">含税</span></td>
+        <td class="num"><span class="cell-main amount" style="color:#067647;font-weight:600;">+${fmt(o.times)}</span><span class="cell-sub num">零头 ¥${fmtMilliYuan(o.remainderMilli)}</span></td>
+        <td><span class="q-badge ${o.serviceQuarter === state.currentQ ? '' : 'next'}">${qShort(o.serviceQuarter)}</span><span class="entry-tag ${entry === '下季预充' && o.status === 'waiting_accept' ? 'urgent' : ''}">${entry}</span></td>
+        <td><span class="status-pill ${st.pill}">${st.label}</span><span class="cell-sub">${st.sub}</span></td>
+        <td><span class="cell-main mono">${esc(batch)}</span>${batchSub}</td>
+        <td><button type="button" class="op-link" data-action="open-order" data-id="${esc(o.id)}">详情</button></td>
+      </tr>`;
+    }).join('');
+
+    return `
+      <div class="kpi-row">
+        <div class="kpi"><div class="kpi-label">充值订单总数</div><div class="kpi-value">${fmt(orders.length)}<span class="unit">单</span></div></div>
+        <div class="kpi"><div class="kpi-label">本季已入账（${curCredited.length} 笔）</div><div class="kpi-value">${fmt(sum(curCredited.map((o) => o.times)))}<span class="unit">次</span></div></div>
+        <div class="kpi blue"><div class="kpi-label">${state.nextQ ? '下季' : '—'}待生效（${pendingNext.length} 笔）</div><div class="kpi-value">${fmt(sum(pendingNext.map((o) => o.times)))}<span class="unit">次</span></div></div>
+        <div class="kpi"><div class="kpi-label">待到账 / 待接单（${inFlight.length} 笔）</div><div class="kpi-value">${fmt(sum(inFlight.map((o) => o.times)))}<span class="unit">次</span></div></div>
+        <div class="kpi"><div class="kpi-label">本季已清零</div><div class="kpi-value">${fmt(cleared)}<span class="unit">次</span></div></div>
+      </div>
+      <div class="filter-area">
+        <div class="field"><span>预算小微</span><select class="inp w-dept" id="oDept"><option value="all">全部小微</option>${accountList.map((a) => `<option value="${esc(a.id)}"${f.dept === a.id ? ' selected' : ''}>${esc(a.name)}</option>`).join('')}</select></div>
+        <div class="field"><span>入账状态</span><select class="inp w-status" id="oStatus">${statusOpts.map(([v, t]) => `<option value="${v}"${f.status === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
+        <div class="field"><span>服务季度</span><select class="inp w-batch" id="oQuarter">${qOpts.map(([v, t]) => `<option value="${v}"${f.quarter === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
+        <div class="field"><span>关键词</span><input class="inp w-keyword" id="oKw" type="text" placeholder="订单号 / 立项名称 / 项目编码" value="${esc(f.kw)}"></div>
+        <div class="filter-actions"><button type="button" class="btn query" data-action="apply-orders">查询</button><button type="button" class="btn" data-action="reset-orders">重置</button></div>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="btn-ghost" data-action="export-orders">${icon('download', 'sm')}导出当前筛选</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table auto-table orders-table" aria-label="充值订单列表">
+          <colgroup><col style="width:130px"><col style="width:252px"><col style="width:216px"><col style="width:94px"><col style="width:96px"><col style="width:114px"><col style="width:124px"><col style="width:98px"><col style="width:86px"></colgroup>
+          <thead><tr><th>充值单号</th><th>营销立项</th><th>预算小微 / 场景</th><th class="num">立项金额(元)</th><th class="num">折算次数(次)</th><th>服务季度 / 方式</th><th>入账状态 / 时间</th><th>来源批次</th><th>操作</th></tr></thead>
+          <tbody>${rows || emptyRow(9)}</tbody>
+        </table>
+      </div>
+      ${total ? pagerHtml('orders', total, size) : ''}`;
+  }
+
+  function applyOrderFilters() {
+    const v = (id) => ($(id) && $(id).value != null ? $(id).value.trim() : '');
+    state.orderFilters.dept = v('oDept') || 'all';
+    state.orderFilters.status = v('oStatus') || 'all';
+    state.orderFilters.quarter = v('oQuarter') || 'all';
+    state.orderFilters.kw = v('oKw');
+    state.pages.orders = 1;
+    render();
+  }
+
+  function resetOrderFilters() {
+    state.orderFilters = { ...DEFAULT_ORDER_FILTERS };
+    state.pages.orders = 1;
+    render();
+  }
+
+  /* ---------------- drawers ---------------- */
+  function openDrawer(type, id) {
+    if (type === 'ledger' && !accountById.get(id)) return;
+    if (type === 'order' && !orderById.get(id)) return;
+    state.drawer = { type, id };
+    if (type === 'ledger') { state.ledgerFilter = 'all'; }
+    $('drawerOverlay').hidden = false;
+    renderDrawer(true);
+  }
+
+  function closeDrawer() {
+    state.drawer = null;
+    $('drawerOverlay').hidden = true;
+  }
+
+  function ledgerGroups() {
+    return [
+      ['all', '全部', null],
+      ['auto', '自动充值', ['auto']],
+      ['pending', '待生效', ['pending']],
+      ['expire', '到期清零', ['expire']],
+      ['activate', '季初激活', ['activate']],
+      ['consume', '监测消耗', ['consume']],
+      ['opening', '历史余额结转', ['opening']],
+      ['manual', '人工充值', ['manual']]
+    ];
+  }
+
+  function entryMatches(entry, filter) {
+    const groups = ledgerGroups();
+    const g = groups.find((x) => x[0] === filter);
+    if (!g || !g[2]) return true;
+    return g[2].includes(entry.kind);
+  }
+
+  function ledgerTitle(e) {
+    switch (e.kind) {
+      case 'auto': return '自动充值入账';
+      case 'manual': return '人工充值';
+      case 'opening': return '历史余额结转';
+      case 'consume': return '监测消耗';
+      case 'pending': return '下季预充 · 待生效';
+      case 'clear': return '充值前清零';
+      case 'expire': return '季末到期清零';
+      case 'activate': return '季初激活';
+      default: return KIND_LABEL[e.kind] || e.kind;
+    }
+  }
+
+  function ledgerDrawerHtml(acc) {
+    const q = state.currentQ;
+    const entries = acc.ledger.slice().sort((a, b) => b.seq - a.seq);
+    const filtered = entries.filter((e) => entryMatches(e, state.ledgerFilter));
+    const chips = ledgerGroups().map(([k, label, kinds]) => {
+      const n = kinds ? entries.filter((e) => kinds.includes(e.kind)).length : entries.length;
+      return `<button type="button" class="chip${state.ledgerFilter === k ? ' active' : ''}" data-action="ledger-filter" data-filter="${k}">${label}<span class="chip-count">${n}</span></button>`;
+    }).join('');
+    const rows = filtered.map((e) => {
+      const ad = e.availDelta;
+      const pd = e.pendingDelta;
+      const ref = e.orderId ? `<button type="button" class="op-link ref-link" data-action="open-order" data-id="${esc(e.orderId)}">${esc(e.ref)}</button>` : `<span class="ref-text">${esc(e.ref)}</span>`;
+      return `<tr data-ledger-seq="${e.seq}">
+        <td class="time"><span class="ledger-time">${esc(shortAt(e.at))}</span><span class="ledger-time-sub">${qShort(e.q)}</span></td>
+        <td><span class="tag-ledger ${KIND_CLASS[e.kind] || 'base'}">${KIND_LABEL[e.kind] || e.kind}</span></td>
+        <td><span class="ledger-title ${e.kind === 'consume' ? 'consume' : ''}" title="${esc(e.memo)}">${esc(ledgerTitle(e))}</span><span class="ledger-remark" title="${esc(e.memo)}">${esc(e.memo)}</span></td>
+        <td class="num">${ad === 0 ? '<span class="zero-pending">—</span>' : `<span class="${ad > 0 ? 'pos' : 'neg'}">${ad > 0 ? '+' : '−'}${fmt(Math.abs(ad))}</span>`}</td>
+        <td class="num"><span class="balance-after">${fmt(e.availAfter)}</span></td>
+        <td class="num">${pd === 0 ? '<span class="zero-pending">—</span>' : `<span class="${pd > 0 ? 'pend-pos' : 'pend-neg'}">${pd > 0 ? '+' : '−'}${fmt(Math.abs(pd))}</span>`}</td>
+        <td class="num"><span class="balance-after">${e.pendingAfter ? fmt(e.pendingAfter) : '<span class="zero-pending">0</span>'}</span></td>
+        <td>${ref}</td>
+      </tr>`;
+    }).join('');
+    const svc = serviceState(acc);
+    return {
+      title: `${acc.name} · 季度配额流水`,
+      sub: `账户 ${acc.id} · 当前 ${qShort(q)} · ${svc.label} · 归属小微 ${acc.micro}`,
+      body: `
+        <div class="metric-grid cols-5">
+          <div class="metric-card"><div class="metric-label">本季可用 · ${qShort(q)}</div><div class="metric-value blue">${fmt(acc.balance)}<span class="unit">次</span></div></div>
+          <div class="metric-card"><div class="metric-label">下季待生效${state.nextQ ? ' · ' + qShort(state.nextQ) : ''}</div><div class="metric-value" style="color:#5925dc;">${fmt(acc.pending)}<span class="unit">次</span></div></div>
+          <div class="metric-card"><div class="metric-label">本季入账（含历史余额结转）</div><div class="metric-value">${fmt(qInflow(acc))}<span class="unit">次</span></div></div>
+          <div class="metric-card"><div class="metric-label">本季消耗</div><div class="metric-value">${fmt(qConsumed(acc))}<span class="unit">次</span></div></div>
+          <div class="metric-card"><div class="metric-label">本季到期清零</div><div class="metric-value orange">${fmt(qCleared(acc))}<span class="unit">次</span></div></div>
+        </div>
+        <div class="ledger-toolbar"><div class="chip-group" style="flex-wrap:wrap;">${chips}</div><span class="ledger-count">当前筛选 ${filtered.length} 条流水</span></div>
+        <div class="ledger-table-wrap">
+          <table class="ledger-table v2" aria-label="配额流水">
+            <colgroup><col style="width:88px"><col style="width:78px"><col><col style="width:64px"><col style="width:66px"><col style="width:68px"><col style="width:68px"><col style="width:98px"></colgroup>
+            <thead><tr><th>发生时间</th><th>类型</th><th>摘要</th><th class="num">可用变动</th><th class="num">可用余额</th><th class="num">待生效变动</th><th class="num">待生效余额</th><th>关联单号</th></tr></thead>
+            <tbody>${rows || `<tr><td colspan="8" class="empty-cell"><div class="empty-state"><b>没有该类流水</b><span>切换其他类型查看完整变动</span></div></td></tr>`}</tbody>
+          </table>
+        </div>
+        <div class="ledger-note">口径：可用余额 = 历史余额结转 + 自动/人工充值 + 季初激活 − 到期清零 − 监测消耗；同季自动/人工充值按到账<b>逐笔累加</b>、不清零已有额度；<b>季初 00:00</b> 才清零上季余额并激活本季待生效。待生效只随「待生效预充 / 季初激活」变动，<b>不计入当前可用</b>。<br>监测消耗按质检通过的问答对计次（<b>1 个问答 ID = 1 次</b>），按服务季度累计；当前季度实时/逐批更新，显示截至最新入账的累计值，不等季末出账。</div>`,
+      foot: `<button type="button" class="btn" data-close>关闭</button><button type="button" class="btn-brand" data-action="open-recharge" data-id="${esc(acc.id)}">人工充值（同季累加）</button>`
+    };
+  }
+
+  function checksHtml(o) {
+    const checks = [
+      ['场景等级', '三级', '命中'],
+      ['营销场景', o.scene, '命中（GEO 开头）'],
+      ['合同编码 ∈ 合同清单', o.contract, '命中'],
+      ['付款公司 ∈ 合同清单公司', o.payer, '命中（同一合同）'],
+      ['预算小微 ∈ 配额部门', o.dept, '唯一匹配'],
+      ['预算锁定状态', o.budgetLock, '命中'],
+      ['立项状态', o.approval, '命中'],
+      ['执行状态', o.execution, '首次命中快照']
+    ];
+    return checks.map(([name, val, sub]) => `<div class="check-card"><span class="check-icon">${icon('check')}</span><div class="check-body"><div class="check-name">${esc(name)}</div><div class="check-value" title="${esc(val)}">${esc(val)}</div><div class="check-sub">${esc(sub)}</div></div></div>`).join('');
+  }
+
+  function flowHtml(o) {
+    const v = orderViewStatus(o);
+    const q = QUARTERS[o.serviceQuarter];
+    const steps = [];
+    steps.push({ cls: 'done', text: `<b>下单</b> 营销计划中心提交立项`, time: o.orderedAt });
+    if (o.acceptedAt) {
+      steps.push({ cls: 'done', text: `<b>供应商接单</b> 数说故事${o.acceptMode === 'deemed' ? '（逾期视为接单）' : '已接单'}`, time: o.acceptedAt });
+    } else {
+      steps.push({ cls: state.asOf >= (o.acceptanceDeadline || o.expectedPendingAt) ? 'current' : 'wait', text: `<b>供应商接单</b> 待接单；未回复将在截点视为接单`, time: o.acceptanceDeadline || '—' });
+    }
+    if (o.status === 'credited' || o.status === 'pending') {
+      steps.push({ cls: 'done', text: `<b>到账</b> ${o.entryType === 'precharge' ? '预充进入下季待生效' : '季内追加进入本季可用'}（T+1 夜间批次）`, time: o.creditedAt });
+    } else if (o.status === 'in_transit') {
+      steps.push({ cls: 'current', text: `<b>待到账</b> 已接单，预计 T+1 夜间批次到账`, time: o.expectedPendingAt });
+    } else {
+      steps.push({ cls: 'wait', text: `<b>待到账</b> 预计接单后 T+1 夜间批次预充；可能在季初后到达`, time: `${o.acceptanceDeadline || '—'} 接单 → ${o.expectedPendingAt || '—'} 到账` });
+    }
+    if (o.entryType === 'precharge') {
+      steps.push({ cls: v.key === 'credited' ? 'done' : (state.asOf >= q.start ? 'current' : 'wait'), text: `<b>季初生效</b> ${q.short} 00:00:00 清零上季余额，待生效合计激活为可用`, time: q.start });
+    } else {
+      steps.push({ cls: 'done', text: `<b>立即生效</b> 同季累加：本单次数加到本季可用，不清零已有额度`, time: o.creditedAt || '—' });
+    }
+    if (v.key === 'expired') steps.push({ cls: 'done', text: `<b>到期清零</b> ${q.short} 结束，未用余额归零`, time: q.end });
+    return `<ul class="flow-list">${steps.map((s) => `<li class="flow-item ${s.cls}"><span class="flow-dot"></span><div class="flow-text">${s.text}<span class="flow-time">${esc(s.time)}</span></div></li>`).join('')}</ul>`;
+  }
+
+  function orderDrawerHtml(o) {
+    const v = orderViewStatus(o);
+    const acc = accountById.get(o.accountId);
+    const q = QUARTERS[o.serviceQuarter];
+    const times = o.times;
+    const valueMilli = times * RATE_MILLI;
+    let bannerCls = '';
+    let label = '';
+    if (v.key === 'credited') { bannerCls = ''; label = '本单已入账 · 当前季度可用'; }
+    else if (v.key === 'pending') { bannerCls = ' pending'; label = `本单已预充 · 待生效（${q.short}）`; }
+    else if (v.key === 'in_transit') { bannerCls = ' wait'; label = `供应商已接单 · 待到账`; }
+    else if (v.key === 'waiting_accept') { bannerCls = ' wait'; label = `待供应商接单 · 预计到账晚于季初`; }
+    else if (v.key === 'expired') { bannerCls = ' skip'; label = '所属季度已结束 · 已到期清零'; }
+    const bannerNote = v.key === 'credited'
+      ? (o.entryType === 'in_quarter'
+        ? `入账时间 ${o.creditedAt} · 同季累加入账（不清零已有额度） · 流水号 ${o.ledgerNo || '—'}`
+        : `激活时间 ${o.activatedAt || q.start}（季初激活；上季余额到期清零） · 流水号 ${o.ledgerNo || '—'}`)
+      : v.key === 'pending'
+        ? `预充到账 ${o.creditedAt} · 生效 ${q.start} · 流水号 ${o.ledgerNo || '—'}`
+        : v.key === 'in_transit'
+          ? `供应商接单 ${o.acceptedAt} · 预计 ${o.expectedPendingAt} 到账 · 届时进入待生效`
+          : v.key === 'waiting_accept'
+            ? `下单 ${o.orderedAt} · 未接单按规则视为接单 · 预计 ${o.expectedPendingAt} 到账`
+            : `原到账 ${o.creditedAt || '—'} · 于 ${q.end} 季末到期清零`;
+    const notices = [];
+    if (v.key === 'pending') {
+      notices.push(`<div class="note-box blue">${icon('info', 'sm')}<div><b>「待生效」不是可用余额：</b>不能创建任务、不能消耗；${q.start} 00:00:00 季初切换时，先清零上季当前可用（不结转），再把本季所有已到账的待生效<b>合计</b>激活为 ${q.short} 可用。同一小微同季多单先累加到待生效；若到季末未用完，按季末清零处理。</div></div>`);
+    } else if (v.key === 'in_transit') {
+      notices.push(`<div class="note-box orange">${icon('alert', 'sm')}<div><b>已接单、尚未到账：</b>供应商已于 ${o.acceptedAt} 接单，按 T+1 夜间批次预计 ${o.expectedPendingAt} 预充到账，早于 ${q.start}；到账后进入「${q.short} 待生效」，在 ${q.start} 00:00:00 季初自动激活 ${fmt(times)} 次。到账前它不是待生效，更不是当前可用。</div></div>`);
+    } else if (v.key === 'waiting_accept') {
+      const beforeQStart = state.asOf < q.start;
+      notices.push(`<div class="note-box orange">${icon('alert', 'sm')}<div><b>时间风险：</b>客户 ${o.orderedAt} 已下单，供应商尚未接单。按「5 个工作日未回复视为接单」及周末口径，估算最晚 ${o.acceptanceDeadline || '—'} 接单、${o.expectedPendingAt} T+1 到账，<b>已晚于 ${q.short} 季初 ${q.start}</b>。${beforeQStart ? `所以切换时这笔 ${fmt(times)} 次<b>不计入待生效</b>，该小微 Q1 起始可用为 0、任务将自动暂停。` : `该单到账后按「同季累加」计入当前服务季度 Q1，增加 ${fmt(times)} 次，不清零本季其他已到账订单。`}建议业务在 12-31 前催供应商接单/回写，或在订单下发环节增加「最晚下单日」校验（需把 T-1 读取延迟与节假日算入）。</div></div>`);
+    } else if (v.key === 'expired') {
+      notices.push(`<div class="note-box">${icon('info', 'sm')}<div><b>历史审计：</b>${q.short} 已于 ${q.end} 结束，本单对应配额已随季末清零。订单、折算、准入核验与流水仍保留追溯，不会自动退回或结转。</div></div>`);
+    }
+    if (v.key === 'credited' && o.entryType === 'in_quarter') {
+      notices.push(`<div class="note-box blue">${icon('info', 'sm')}<div><b>同季累加口径：</b>本单折算 ${fmt(times)} 次，T+1 到账后直接加到 ${q.short} 可用余额；同一小微本季其他订单（含其他申请人提交的订单）已有余额<b>不清零、不覆盖</b>。每张订单独立向下取整，零头不跨单找零。</div></div>`);
+    }
+    const acceptText = o.acceptedAt ? o.acceptedAt : `未接单（预计截点 ${o.acceptanceDeadline || '—'} 后视为接单）`;
+    const arrivalLabel = v.key === 'credited' || v.key === 'pending' || v.key === 'expired' ? '到账时间' : '预计到账时间';
+    const arrivalText = (v.key === 'credited' || v.key === 'pending' || v.key === 'expired') ? (o.creditedAt || '—') : `${o.expectedPendingAt || '—'}（预计）`;
+    const batchText = o.batchNo ? o.batchNo : `${o.expectedBatchNo || '—'}（预计）`;
+    return {
+      title: `充值订单详情 · ${o.id}`,
+      sub: `${q.short} 服务季度 · ${orderEntryLabel(o)} · 营销立项 ${o.projectNo}`,
+      body: `
+        <div class="result-banner${bannerCls}">
+          <div class="rb-left"><div class="rb-label">${label}</div><div class="rb-big">${v.key === 'expired' ? fmt(times) : '+' + fmt(times)}<span class="unit">次</span></div><div class="rb-note">${esc(bannerNote)}</div></div>
+          <div class="rb-right"><span class="rb-pill status-pill ${v.pill}">${v.label}</span><span class="rb-dept">${esc(o.dept)}</span><span class="rb-order">${esc(o.projectNo)}</span></div>
+        </div>
+        ${notices.join('')}
+        <div class="calc-box">
+          <div class="calc-line"><span>折算过程</span><span class="calc-chip">¥${fmtMoney(o.amountFen)}</span><span class="calc-op">÷</span><span class="calc-chip">¥0.178 / 次</span><span class="calc-op">=</span><span class="calc-chip calc-result">${fmt(times)} 次</span><span class="calc-op">（向下取整）</span></div>
+          <div class="calc-sub">折算价值 ¥${fmtMilliYuan(valueMilli)}，零头 ¥${fmtMilliYuan(o.remainderMilli)} 不结转、不跨单累加。${times} × ¥0.178/次。</div>
+        </div>
+        <div class="detail-panel">
+          <h3 class="section-title">订单与立项信息<span class="st-note">立项、金额、合同等字段来自营销计划中心快照；其余字段由 GEO 生成</span></h3>
+          <div class="info-grid">
+            <div class="info-item"><span class="info-label">充值单号</span><span class="info-value">${esc(o.id)}</span></div>
+            <div class="info-item"><span class="info-label">营销立项编码</span><span class="info-value mono">${esc(o.projectNo)}</span></div>
+            <div class="info-item span-2"><span class="info-label">立项名称</span><span class="info-value">${esc(o.projectName)}</span></div>
+            <div class="info-item"><span class="info-label">预算小微</span><span class="info-value">${esc(o.dept)}</span></div>
+            <div class="info-item"><span class="info-label">营销场景</span><span class="info-value">${esc(o.scene)}</span></div>
+            <div class="info-item span-2"><span class="info-label">项目周期</span><span class="info-value">${esc(o.projectCycle || '—')}</span></div>
+            <div class="info-item"><span class="info-label">服务季度 <span class="geo-chip" title="GEO 按项目周期所属自然季度判定">GEO</span></span><span class="info-value">${qShort(o.serviceQuarter)}（${q.label}）</span></div>
+            <div class="info-item"><span class="info-label">入账方式 <span class="geo-chip" title="GEO 按目标服务季度与实际到账时点派生">GEO</span></span><span class="info-value">${orderEntryLabel(o)} · ${o.entryType === 'precharge' ? '进下季待生效' : '立即累加入可用'}</span></div>
+            <div class="info-item"><span class="info-label">含税立项金额</span><span class="info-value">¥${fmtMoney(o.amountFen)}</span></div>
+            <div class="info-item"><span class="info-label">数据日期</span><span class="info-value">${esc(o.dataDate)}（T-1 分区）</span></div>
+            <div class="info-item span-2"><span class="info-label">供应商</span><span class="info-value">${esc(o.supplier)}</span></div>
+            <div class="info-item span-2"><span class="info-label">付款公司</span><span class="info-value">${esc(o.payer)}</span></div>
+            <div class="info-item"><span class="info-label">合同编码</span><span class="info-value mono">${esc(o.contract)}</span></div>
+            <div class="info-item"><span class="info-label">场景等级</span><span class="info-value">${esc(o.sceneLevel)}</span></div>
+            <div class="info-item"><span class="info-label">预算锁定</span><span class="info-value">${esc(o.budgetLock)}</span></div>
+            <div class="info-item"><span class="info-label">立项状态</span><span class="info-value">${esc(o.approval)}</span></div>
+            <div class="info-item"><span class="info-label">执行状态</span><span class="info-value">${esc(o.execution)}</span></div>
+            <div class="info-item"><span class="info-label">是否分摊</span><span class="info-value">${esc(o.allocated)}</span></div>
+            <div class="info-item"><span class="info-label">下单时间</span><span class="info-value">${esc(o.orderedAt)}</span></div>
+            <div class="info-item"><span class="info-label">供应商接单</span><span class="info-value">${esc(acceptText)}</span></div>
+            <div class="info-item"><span class="info-label">${arrivalLabel}</span><span class="info-value">${esc(arrivalText)}</span></div>
+            <div class="info-item"><span class="info-label">来源批次</span><span class="info-value mono">${esc(batchText)}</span></div>
+            <div class="info-item"><span class="info-label">立项源更新时间</span><span class="info-value">${esc(o.sourceUpdatedAt)}</span></div>
+            <div class="info-item"><span class="info-label">流水号</span><span class="info-value mono">${esc(o.ledgerNo || '尚未生成')}</span></div>
+          </div>
+        </div>
+        <div class="detail-panel">
+          <h3 class="section-title">入账轨迹<span class="st-note">订单、待生效、可用三者状态分开</span></h3>
+          ${flowHtml(o)}
+        </div>
+        <div class="detail-panel">
+          <h3 class="section-title">准入条件核验<span class="st-note">8 / 8 通过（首次命中快照）</span></h3>
+          <div class="checks-grid">${checksHtml(o)}</div>
+        </div>`,
+      foot: '<button type="button" class="btn" data-close>关闭</button>'
+    };
+  }
+
+  function renderDrawer(resetScroll) {
+    if (!state.drawer) return;
+    const body = $('drawerBody');
+    const oldScroll = body.scrollTop;
+    let data;
+    if (state.drawer.type === 'ledger') {
+      const acc = accountById.get(state.drawer.id);
+      if (!acc) return;
+      data = ledgerDrawerHtml(acc);
+    } else {
+      const o = orderById.get(state.drawer.id);
+      if (!o) return;
+      data = orderDrawerHtml(o);
+    }
+    $('drawerOverlay').hidden = false;
+    $('drawerTitle').textContent = data.title;
+    $('drawerSub').textContent = data.sub;
+    body.innerHTML = data.body;
+    $('drawerFoot').innerHTML = data.foot;
+    body.scrollTop = resetScroll ? 0 : oldScroll;
+  }
+
+  /* ---------------- modals: rules, new dept, recharge ---------------- */
+  function openNewDept() {
+    const form = $('newDeptForm');
+    if (form) form.reset();
+    if ($('newDeptInitial')) $('newDeptInitial').value = '0';
+    if ($('newDeptAt')) $('newDeptAt').textContent = state.asOf;
+    const err = $('newDeptError'); if (err) err.textContent = '';
+    showModal('newDeptModal');
+    const name = $('newDeptName'); if (name) name.focus();
+  }
+
+  function updateAccountMini(acc) {
+    const el = $('rechargeAccountMini');
+    if (!el) return;
+    el.innerHTML = `<div class="account-mini"><div class="am-left"><span class="am-name">${esc(acc.name)}</span></div><div class="am-nums"><div class="am-num">本季当前可用(次)<b>${fmt(acc.balance)}</b></div><div class="am-num">当前待生效(次)<b>${fmt(acc.pending)}</b></div></div></div>`;
+  }
+
+  function updateRechargePreview() {
+    const acc = state.rechargeDeptId ? accountById.get(state.rechargeDeptId) : null;
+    const el = $('rechargePreview');
+    if (!acc || !el) return;
+    const raw = $('rechargeTimes') ? $('rechargeTimes').value : '';
+    const n = /^\d+$/.test(raw) ? Number(raw) : NaN;
+    if (!Number.isFinite(n) || n <= 0) {
+      el.innerHTML = `<span>同季累加：当前可用 <b>${fmt(acc.balance)} 次</b></span><span>${icon('arrow-right', 'xs')}<span class="arrow">→</span> 输入正整数后预览充值后余额</span>`;
+      return;
+    }
+    el.innerHTML = `<span>同季累加：当前可用 <b>${fmt(acc.balance)} 次</b> + 本次 <b>+${fmt(n)} 次</b></span><span><span class="arrow">→</span> 充值后可用 <b>${fmt(acc.balance + n)} 次</b>（不清零已有额度；待生效 ${fmt(acc.pending)} 不变）</span>`;
+  }
+
+  function openRecharge(accountId) {
+    const acc = accountById.get(accountId);
+    if (!acc) return;
+    state.rechargeDeptId = accountId;
+    if ($('rechargeTimes')) $('rechargeTimes').value = '';
+    if ($('rechargeRemark')) $('rechargeRemark').value = '';
+    if ($('rechargeError')) $('rechargeError').textContent = '';
+    if ($('rechargeQuarter')) $('rechargeQuarter').value = state.currentQ;
+    updateAccountMini(acc);
+    updateRechargePreview();
+    showModal('rechargeModal');
+    if ($('rechargeTimes')) $('rechargeTimes').focus();
+  }
+
+  function handleRechargeSubmit(e) {
+    e.preventDefault();
+    const acc = state.rechargeDeptId ? accountById.get(state.rechargeDeptId) : null;
+    const errEl = $('rechargeError');
+    if (!acc) { if (errEl) errEl.textContent = '未找到目标配额账户，请关闭后重试。'; return; }
+    const rawTimes = ($('rechargeTimes') || {}).value || '';
+    const remark = (($('rechargeRemark') || {}).value || '').trim();
+    if (!/^\d+$/.test(rawTimes) || Number(rawTimes) <= 0) {
+      if (errEl) errEl.textContent = '请输入大于 0 的整数次数。';
+      return;
+    }
+    const n = Number(rawTimes);
+    if (n > 100000000) { if (errEl) errEl.textContent = '单笔人工充值次数过大，请检查输入。'; return; }
+    if (remark.length < 2) {
+      if (errEl) errEl.textContent = '请填写审批单号或原因（至少 2 个字符），以便审计。';
+      return;
+    }
+    if (errEl) errEl.textContent = '';
+    const q = state.currentQ;
+    const at = state.asOf;
+    const seq = ++manualSeq;
+    const ref = 'RG' + at.replace(/\D/g, '').slice(0, 12) + String(seq).padStart(2, '0');
+    appendLedger(acc, 'manual', { units: n, at, q, ref, memo: `人工充值：${remark}` });
+    hideLayer($('rechargeModal'));
+    state.rechargeDeptId = null;
+    render();
+    toast(`已为「${acc.name}」人工充值 +${fmt(n)} 次（同季累加，不清零原余额）；${qShort(q)} 可用余额 ${fmt(acc.balance)} 次。`);
+  }
+
+  function handleNewDeptSubmit(e) {
+    e.preventDefault();
+    const nameEl = $('newDeptName');
+    const errEl = $('newDeptError');
+    const name = (nameEl && nameEl.value || '').trim();
+    const micro = ($('newDeptMicro') && $('newDeptMicro').value) || '数字用户小微';
+    const rawInitial = ($('newDeptInitial') && $('newDeptInitial').value) || '0';
+    if (name.length < 2 || name.length > 30) { if (errEl) errEl.textContent = '配额部门名称需为 2–30 个字符。'; return; }
+    if (accountByName.has(name)) { if (errEl) errEl.textContent = '该配额部门名称已存在，请勿重复创建。'; return; }
+    if (!/^\d+$/.test(rawInitial)) { if (errEl) errEl.textContent = '初始可用余额需为不小于 0 的整数。'; return; }
+    const initial = Number(rawInitial);
+    if (initial > 100000000) { if (errEl) errEl.textContent = '初始可用余额过大，请检查输入。'; return; }
+    if (errEl) errEl.textContent = '';
+    const id = 'QTA-' + String(accountList.length + 1).padStart(4, '0');
+    const now = state.asOf;
+    const acc = {
+      id, name, enabled: true, baseBalance: 0, baseTotal: initial, monthUsed: 0,
+      creator: '王祖良', creatorId: OPERATOR_ID, creatorAvatar: '', micro, createdAt: now, snapshot: false,
+      qSources: {}, qInflow: {}, qConsumed: {}, qCleared: {}, balance: 0, pending: 0, totalBase: initial, ledger: []
+    };
+    accountList.push(acc);
+    accountById.set(id, acc);
+    accountByName.set(name, acc);
+    if (initial > 0) {
+      appendLedger(acc, 'opening', { units: initial, at: now, q: state.currentQ, ref: '历史余额结转', memo: '新建账户历史余额结转' });
+    }
+    hideLayer($('newDeptModal'));
+    state.pages.accounts = 1;
+    render();
+    toast(`已新建配额账户「${name}」${initial > 0 ? `，初始可用 ${fmt(initial)} 次` : '，当前无可用余额（余额暂停）'}。`);
+  }
+
+  /* ---------------- CSV export ---------------- */
+  function csvCell(v) {
+    let s = String(v == null ? '' : v);
+    if (/^[=+\-@]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function downloadCsv(filename, headers, rows) {
+    const csv = '\ufeff' + [headers, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function exportAccounts() {
+    const list = getFilteredAccounts();
+    const headers = ['配额部门', '归属小微', '账户开关', '运行状态', '本季可用余额(次)', '下季待生效(已到账)(次)', '在途预计(次)', '本季入账(次)', '本季消耗(次)', '本季清零(次)', '充值来源', '创建人', '创建时间', '统计季度', '统计时间'];
+    const rows = list.map((a) => {
+      const p = projection(a);
+      return [a.name, a.micro, a.enabled ? '开' : '关', serviceState(a).label, a.balance, p.pending, p.beforeTotal, qInflow(a), qConsumed(a), qCleared(a), sourceTags(a).replace(/<[^>]+>/g, ''), `${a.creator}(${a.creatorId})`, a.createdAt, state.currentQ, state.asOf];
+    });
+    downloadCsv(`GEO监测配额账户_${state.currentQ}_${state.asOf.slice(0, 10)}.csv`, headers, rows);
+    toast(`已导出 ${list.length} 个账户 ${qShort(state.currentQ)} 配额数据。`);
+  }
+
+  function exportOrders() {
+    const list = getFilteredOrders();
+    const headers = ['充值单号', '营销立项编码', '营销立项名称', '预算小微', '营销场景', '项目周期', '含税立项金额(元)', '折算次数(次)', '折算零头(元)', '服务季度', '入账方式', '入账状态', '下单时间', '接单时间', '到账或预计到账时间', '来源批次', '流水号', '立项源更新时间'];
+    const rows = list.map((o) => {
+      const st = orderViewStatus(o);
+      return [o.id, o.projectNo, o.projectName, o.dept, o.scene, o.projectCycle, fmtMoney(o.amountFen), o.times, fmtMilliYuan(o.remainderMilli), o.serviceQuarter, orderEntryLabel(o), st.label, o.orderedAt, o.acceptedAt || '', o.creditedAt || o.expectedPendingAt || '', o.batchNo || o.expectedBatchNo || '', o.ledgerNo || '', o.sourceUpdatedAt];
+    });
+    downloadCsv(`GEO充值订单_${state.currentQ}_${state.asOf.slice(0, 10)}.csv`, headers, rows);
+    toast(`已导出 ${list.length} 张充值订单。`);
+  }
+
+  /* ---------------- action handling ---------------- */
+  function toggleAccount(id) {
+    const acc = accountById.get(id);
+    if (!acc) return;
+    acc.enabled = !acc.enabled;
+    render();
+    if (!acc.enabled) toast(`「${acc.name}」账户已停用，停止消耗（余额保留至季末到期）。`);
+    else if (acc.balance > 0) toast(`「${acc.name}」账户已开启，恢复服务。`);
+    else toast(`「${acc.name}」账户已开启，但本季可用为 0，仍为「余额暂停」，待充值/预充到账后恢复。`);
+  }
+
+  function handleAction(action, el) {
+    const id = el.dataset.id;
+    switch (action) {
+      case 'open-rules': showModal('ruleModal'); return true;
+      case 'reset-demo': {
+        hideLayer($('ruleModal'));
+        resetDemo(false);
+        return true;
+      }
+      case 'open-newdept': openNewDept(); return true;
+      case 'toggle-account': toggleAccount(id); return true;
+      case 'open-ledger': openDrawer('ledger', id); return true;
+      case 'open-recharge': closeDrawer(); openRecharge(id); return true;
+      case 'open-order': openDrawer('order', id); return true;
+      case 'export-accounts': exportAccounts(); return true;
+      case 'export-orders': exportOrders(); return true;
+      case 'apply-accounts': applyAccountFilters(); return true;
+      case 'reset-accounts': resetAccountFilters(); return true;
+      case 'apply-orders': applyOrderFilters(); return true;
+      case 'reset-orders': resetOrderFilters(); return true;
+      case 'sort': {
+        const key = el.dataset.key;
+        if (state.accountSort.key === key) state.accountSort.dir = state.accountSort.dir === 'desc' ? 'asc' : 'desc';
+        else state.accountSort = { key, dir: key === 'createdAt' ? 'desc' : 'desc' };
+        state.pages.accounts = 1;
+        render();
+        return true;
+      }
+      case 'page': {
+        const kind = el.dataset.kind;
+        const page = Number(el.dataset.page);
+        if (!kind || !state.pages[kind] && state.pages[kind] !== 0) return true;
+        if (!Number.isFinite(page) || page < 1) return true;
+        state.pages[kind] = page;
+        render();
+        if (kind === 'orders') {
+          const c = $('mainContent');
+          if (c) c.scrollTop = Math.min(c.scrollTop, 110);
+        }
+        return true;
+      }
+      case 'ledger-filter': state.ledgerFilter = el.dataset.filter || 'all'; renderDrawer(false); return true;
+      default: return false;
+    }
+  }
+
+  /* ---------------- render dispatcher ---------------- */
+  function render() {
+    renderTabs();
+    const panel = $('tabPanel');
+    if (state.tab === 'orders') panel.innerHTML = ordersHtml();
+    else panel.innerHTML = accountsHtml();
+    if (state.drawer) {
+      $('drawerOverlay').hidden = false;
+      renderDrawer(false);
+    } else {
+      $('drawerOverlay').hidden = true;
+    }
+  }
+
+  function resetDemo(silent) {
+    state = initialState();
+    closeAllLayers();
+    buildDemo();
+    render();
+    if (!silent) toast('已恢复为 2026 Q4 初始数据。');
+  }
+
+  /* ---------------- events ---------------- */
+  document.addEventListener('submit', (e) => {
+    if (e.target.id === 'rechargeForm') handleRechargeSubmit(e);
+    else if (e.target.id === 'newDeptForm') handleNewDeptSubmit(e);
+  });
+
+  document.addEventListener('input', (e) => {
+    if (e.target.id === 'rechargeTimes') updateRechargePreview();
+  });
+
+  document.addEventListener('change', (e) => {
+    const sizeSel = e.target.closest && e.target.closest('[data-role="page-size"]');
+    if (sizeSel) {
+      const kind = sizeSel.dataset.kind;
+      const val = Number(sizeSel.value);
+      if (state.pageSize[kind] && val > 0) {
+        state.pageSize[kind] = val;
+        state.pages[kind] = 1;
+        render();
+      }
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    const target = e.target;
+    const tabEl = target.closest && target.closest('#tabs [data-tab]');
+    if (tabEl) {
+      state.tab = tabEl.dataset.tab;
+      state.pages[state.tab] = state.pages[state.tab] || 1;
+      render();
+      const c = $('mainContent'); if (c) c.scrollTop = 0;
+      return;
+    }
+    const actionEl = target.closest && target.closest('[data-action]');
+    if (actionEl) {
+      const action = actionEl.dataset.action;
+      if (action === 'page' && actionEl.disabled) return;
+      const handled = handleAction(action, actionEl);
+      if (handled) return;
+    }
+    const closeEl = target.closest && target.closest('[data-close]');
+    if (closeEl) {
+      const layer = closeEl.closest('.overlay, .drawer-overlay');
+      if (layer && layer.id === 'drawerOverlay') state.drawer = null;
+      hideLayer(layer);
+      return;
+    }
+    if (target.classList && (target.classList.contains('overlay') || target.classList.contains('drawer-overlay'))) {
+      if (target.id === 'drawerOverlay') state.drawer = null;
+      hideLayer(target);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const order = ['rechargeModal', 'newDeptModal', 'ruleModal'];
+    for (const id of order) {
+      const el = $(id);
+      if (el && !el.hidden) { hideLayer(el); return; }
+    }
+    const dr = $('drawerOverlay');
+    if (dr && !dr.hidden) closeDrawer();
+  });
+
+  /* expose for prototype tests / debugging */
+  window.__quotaDemo = {
+    getState: () => state,
+    getAccounts: () => accountList,
+    getOrders: () => orders,
+    orderViewStatus
+  };
+
+  /* init */
+  resetDemo(true);
+})();
+
+</script>
+</body>
+</html>
